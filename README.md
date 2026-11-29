@@ -41,6 +41,8 @@ Quick test without Finder:
 qlmanage -p samples/nested.json
 ```
 
+Step-by-step build, verification and troubleshooting instructions are in [BUILDING.md](BUILDING.md).
+
 To work on it in Xcode, open `FinderPreview.xcodeproj`. Its pre-build step rebuilds the Rust core. The project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen); after editing `project.yml`, run `REGEN=1 ./build.sh` or `xcodegen generate`. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## How it works

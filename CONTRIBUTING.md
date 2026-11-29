@@ -33,6 +33,8 @@ Ground rules for the core:
 
 ## Building the app (macOS)
 
+Full instructions: [BUILDING.md](BUILDING.md).
+
 ```bash
 ./build.sh            # builds, installs to ~/Applications and registers the extension
 REGEN=1 ./build.sh    # also regenerates FinderPreview.xcodeproj after editing project.yml
