@@ -9,6 +9,14 @@ A macOS Quick Look extension: select a file in Finder, press **Space**.
 | YAML | `.yaml` `.yml` | Same as JSON; multi-document files show one tree per document |
 | Markdown | `.md` `.markdown` … | GitHub-flavoured (tables, task lists, footnotes, front matter) · **Rendered / Source** toggle · **Copy** |
 | Mermaid | `.mmd` `.mermaid` | Rendered diagram, with or without ```` ```mermaid ```` fences |
+| Jupyter notebook | `.ipynb` | Markdown cells rendered, code cells highlighted in the kernel's language, saved outputs (text, errors, plots, pandas tables, Markdown) · **Notebook / Code** toggle (Code is the notebook as one script) · **Copy** |
+| Source code | `.rs` `.py` `.tsx` `.js` `.java` `.go` `.swift` `.kt` `.c` `.cpp` `.sql` `.sh` `.toml` `Dockerfile` … | Syntax highlighted with line numbers · **Highlighted / Plain** toggle · **Copy** |
+
+Markdown code blocks (in `.md` files and notebooks) are highlighted too.
+
+**One theme.** Every preview is styled by one shared stylesheet (`CSS` in `rust/src/lib.rs`): a set of colour variables for light and dark mode that follows the system appearance. Syntax highlighting only tags tokens with classes (`hl-keyword`, `hl-string`, …); those classes use the same variables, so code, JSON trees and tables share one palette. Change a colour there and it changes everywhere.
+
+`.ts` files: macOS assigns `.ts` to MPEG-2 video (`public.mpeg-2-transport-stream`), so Quick Look doesn't send TypeScript `.ts` files to this extension. `.tsx` and every other extension listed work.
 
 Option-click a tree node to open or close it and everything inside it.
 
@@ -54,10 +62,10 @@ Finder ──Space──▶ FinderPreviewExtension.appex (Swift, WKWebView)
                   rust/  preview_core  ──▶ one self-contained HTML page
 ```
 
-- `rust/`: all parsing and HTML generation (`parquet_view.rs`, `tree_view.rs`, `markdown_view.rs`). The same page works in any browser; see the test harness below.
+- `rust/`: all parsing and HTML generation (`parquet_view.rs`, `tree_view.rs`, `markdown_view.rs`, `code_view.rs`, `notebook_view.rs`). The same page works in any browser; see the test harness below.
 - `PreviewExtension/`: a view-based Quick Look extension. It shows the page in a WKWebView so the buttons work (Quick Look's plain HTML previews don't run JavaScript). **Copy** goes through Swift to the system pasteboard. Links open in your default browser.
-- `App/`: a minimal host app that carries the extension and declares the file types (`org.apache.parquet`, `public.yaml`, `net.daringfireball.markdown`, `local.finderpreview.mermaid`).
-- `vendor/mermaid.min.js`: Mermaid 12.3.0, injected only for Markdown/Mermaid files.
+- `App/`: a minimal host app that carries the extension and declares the file types (`org.apache.parquet`, `public.yaml`, `net.daringfireball.markdown`, `local.finderpreview.mermaid`, `local.finderpreview.ipynb`, and `local.finderpreview.*` types for source files macOS has no type for, such as Rust, Go, Kotlin and TOML).
+- `vendor/mermaid.min.js`: Mermaid 12.3.0, injected only for Markdown, Mermaid and notebook files.
 
 ### Parquet never loads the whole file
 
@@ -67,7 +75,7 @@ Measured on a 470 MB file (15M rows, one row group): **3.4 MB read from disk, 12
 
 ### Safety
 
-Raw HTML in Markdown is sanitised (no `<script>`, no event handlers) because the preview runs JavaScript. Mermaid runs with `securityLevel: 'strict'`. Malformed, truncated and deeply nested files are covered by `rust/tests/hostile_input.rs`.
+Raw HTML in Markdown and HTML outputs in notebooks are sanitised (no `<script>`, no event handlers) because the preview runs JavaScript. Mermaid runs with `securityLevel: 'strict'`. Malformed, truncated and deeply nested files are covered by `rust/tests/hostile_input.rs`.
 
 ### Limits
 
@@ -78,6 +86,9 @@ Raw HTML in Markdown is sanitised (no `<script>`, no event handlers) because the
 | Text view / Markdown | first 16 MB |
 | YAML nesting | 2,000 levels, deeper files are shown as text |
 | Markdown lists/quotes nesting | 64 levels, deeper levels are flattened |
+| Source code | first 4 MB shown, first 1 MB highlighted; files with lines over 5,000 characters (minified) are shown plain |
+| Syntax highlighting time | 1.5 s per preview, then the rest is shown plain |
+| Notebooks | 96 MB, 2,000 cells, 20,000 characters per text output, 48 MB of images |
 
 The constants live at the top of the Rust modules.
 
@@ -100,4 +111,4 @@ cargo run --release --bin previewhtml -- --mermaid-src mermaid.min.js ../samples
 
 ## Third-party software
 
-Finder Preview bundles [Mermaid](https://github.com/mermaid-js/mermaid) (MIT) and compiles in Rust crates including Apache Arrow/Parquet, serde_json, yaml-rust2, pulldown-cmark and ammonia. Their licenses are in [`licenses/`](licenses/) and are shipped inside the app.
+Finder Preview bundles [Mermaid](https://github.com/mermaid-js/mermaid) (MIT) and compiles in Rust crates including Apache Arrow/Parquet, serde_json, yaml-rust2, pulldown-cmark, ammonia and syntect (with grammars from two-face / bat). Their licenses are in [`licenses/`](licenses/) and are shipped inside the app.

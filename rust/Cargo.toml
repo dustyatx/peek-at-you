@@ -2,7 +2,7 @@
 name = "preview_core"
 version = "0.1.0"
 edition = "2024"
-description = "Renders Parquet, JSON, YAML, Markdown and Mermaid files as self-contained HTML preview pages (core of the macOS Quick Look extension)."
+description = "Renders Parquet, JSON, YAML, Markdown, Mermaid, Jupyter notebook and source code files as self-contained HTML preview pages (core of the macOS Quick Look extension)."
 publish = false
 
 [lib]
@@ -20,6 +20,8 @@ arrow-schema = "60.1.0"
 parquet = { version = "60.1.0", default-features = false, features = ["arrow", "snap", "zstd", "lz4", "flate2", "flate2-zlib-rs", "brotli"] }
 pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
+syntect = { version = "5.3", default-features = false, features = ["parsing", "default-syntaxes", "html", "regex-fancy"] }
+two-face = { version = "0.5.3", default-features = false, features = ["syntect-fancy"] }
 yaml-rust2 = "0.13.2"
 
 [profile.release]

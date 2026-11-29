@@ -77,4 +77,4 @@ echo "Extension status (a leading + means enabled):"
 pluginkit -m -v -i local.finderpreview.app.preview || true
 echo
 echo "Try it:  qlmanage -p \"$ROOT/samples/readme_with_diagrams.md\""
-echo "or select any .parquet/.json/.yaml/.md/.mmd file in Finder and press Space."
+echo "or select any .parquet/.json/.yaml/.md/.mmd/.ipynb or source code file in Finder and press Space."

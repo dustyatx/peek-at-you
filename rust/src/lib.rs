@@ -3,6 +3,13 @@
 //!
 //! * Parquet: summary, first rows as a table, schema, key/value metadata.
 //! * JSON / YAML: foldable tree (expand/collapse all) and a text view with Copy.
+//! * Markdown and Mermaid: rendered document or diagram, plus the source.
+//! * Source code: syntax highlighted with line numbers (syntect).
+//! * Jupyter notebooks: Markdown cells, highlighted code cells and saved outputs.
+//!
+//! Every view is wrapped by `page()`, which carries the one shared theme
+//! (`CSS`): colour variables for light and dark mode. Syntax highlighting
+//! emits classes only, mapped to those same variables.
 //!
 //! The extension shows the page in a WKWebView. "Copy" posts the text to the
 //! `copy` message handler (Swift puts it on the pasteboard); in a normal
@@ -11,7 +18,9 @@
 use std::ffi::{CStr, CString, c_char};
 use std::path::Path;
 
+pub mod code_view;
 pub mod markdown_view;
+pub mod notebook_view;
 pub mod parquet_view;
 pub mod tree_view;
 
@@ -24,6 +33,8 @@ pub enum Kind {
     Yaml,
     Markdown,
     Mermaid,
+    Notebook,
+    Code,
 }
 
 /// Picks the format from the extension, falling back to sniffing the content.
@@ -38,7 +49,11 @@ pub fn detect(path: &Path) -> Kind {
         "yaml" | "yml" => return Kind::Yaml,
         "md" | "markdown" | "mdown" | "mkd" | "mkdn" => return Kind::Markdown,
         "mmd" | "mermaid" => return Kind::Mermaid,
+        "ipynb" => return Kind::Notebook,
         _ => {}
+    }
+    if code_view::syntax_for_path(path).is_some() {
+        return Kind::Code;
     }
     let mut head = [0u8; 64];
     let n = std::fs::File::open(path)
@@ -50,7 +65,9 @@ pub fn detect(path: &Path) -> Kind {
     }
     match head.iter().find(|b| !b.is_ascii_whitespace()) {
         Some(b'{') | Some(b'[') => Kind::Json,
-        _ => Kind::Yaml,
+        // Any other text type the extension is registered for (source code
+        // without a grammar, scripts): plain text with line numbers.
+        _ => Kind::Code,
     }
 }
 
@@ -87,6 +104,8 @@ fn render_file_inline(path: &Path) -> String {
         Kind::Yaml => tree_view::render(path, tree_view::Format::Yaml),
         Kind::Markdown => markdown_view::render(path, markdown_view::Flavor::Markdown),
         Kind::Mermaid => markdown_view::render(path, markdown_view::Flavor::Mermaid),
+        Kind::Notebook => notebook_view::render(path),
+        Kind::Code => code_view::render(path),
     }
 }
 
@@ -124,6 +143,15 @@ pub(crate) fn truncate(s: &str, max_chars: usize) -> (&str, bool) {
         Some((idx, _)) => (&s[..idx], true),
         None => (s, false),
     }
+}
+
+pub(crate) fn read_prefix(path: &Path, limit: u64) -> std::io::Result<Vec<u8>> {
+    use std::io::Read;
+    let mut buf = Vec::new();
+    std::fs::File::open(path)?
+        .take(limit)
+        .read_to_end(&mut buf)?;
+    Ok(buf)
 }
 
 pub(crate) fn esc(s: &str) -> String {
@@ -182,9 +210,11 @@ pub(crate) fn page(title: &str, body: &str) -> String {
 
 const CSS: &str = r#"
 :root{--bg:#fff;--fg:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--head:#f5f5f7;--stripe:#fafafc;--accent:#0a66d8;--err:#c4281c;--errbg:#fdecea;
-  --key:#8a2be2;--str:#1a7f37;--num:#0a66d8;--bool:#b35900;--btn:#fff;--btnon:#e8f0fe}
+  --key:#8a2be2;--str:#1a7f37;--num:#0a66d8;--bool:#b35900;--btn:#fff;--btnon:#e8f0fe;
+  --kw:#ad1f7a;--fn:#0b6e8a;--type:#6f42c1;--imgbg:#fff}
 @media (prefers-color-scheme: dark){:root{--bg:#1e1e1e;--fg:#f2f2f7;--muted:#98989d;--line:#3a3a3c;--head:#2c2c2e;--stripe:#232325;--accent:#4a9eff;--err:#ff6b5e;--errbg:#3a1f1d;
-  --key:#c792ea;--str:#8fd18f;--num:#79b8ff;--bool:#ffab70;--btn:#2c2c2e;--btnon:#1f3a5f}}
+  --key:#c792ea;--str:#8fd18f;--num:#79b8ff;--bool:#ffab70;--btn:#2c2c2e;--btnon:#1f3a5f;
+  --kw:#ff7ab2;--fn:#67d4e8;--type:#d2a8ff;--imgbg:#fff}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:13px -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
 body{padding:16px 18px 24px}
@@ -274,6 +304,47 @@ pre.mermaid{background:transparent;border:none;display:block;text-align:left;mar
 pre.mermaid[data-processed]{text-align:center}
 pre.mermaid:not([data-processed]),pre.mermaid.failed{font:12px ui-monospace,Menlo,monospace;background:var(--head);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre}
 pre.mermaid svg{max-width:100%;height:auto;margin:0 auto;display:block}
+
+/* source code */
+.code{display:flex;align-items:flex-start;background:var(--head);border:1px solid var(--line);border-radius:8px;overflow:auto;max-width:100%}
+.code pre{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;padding:10px 12px;white-space:pre}
+.code .gutter{position:sticky;left:0;text-align:right;color:var(--muted);background:var(--head);border-right:1px solid var(--line);padding-right:8px;user-select:none;-webkit-user-select:none;opacity:.8}
+.code .src{flex:1;user-select:text;-webkit-user-select:text}
+/* syntax colours: classes from code_view::highlight, colours from the theme above */
+.hl .hl-comment{color:var(--muted);font-style:italic}
+.hl .hl-string,.hl .hl-markup.hl-inserted{color:var(--str)}
+.hl .hl-constant.hl-character.hl-escape,.hl .hl-string .hl-constant{color:var(--bool)}
+.hl .hl-constant.hl-numeric{color:var(--num)}
+.hl .hl-constant.hl-language,.hl .hl-constant.hl-other,.hl .hl-support.hl-constant,.hl .hl-variable.hl-language{color:var(--bool)}
+.hl .hl-keyword,.hl .hl-storage,.hl .hl-entity.hl-name.hl-tag{color:var(--kw)}
+.hl .hl-keyword.hl-operator,.hl .hl-punctuation{color:inherit}
+.hl .hl-keyword.hl-operator.hl-word,.hl .hl-keyword.hl-operator.hl-logical.hl-python{color:var(--kw)}
+.hl .hl-entity.hl-name.hl-function,.hl .hl-support.hl-function,.hl .hl-variable.hl-function,.hl .hl-meta.hl-function-call .hl-variable.hl-function{color:var(--fn)}
+.hl .hl-entity.hl-name.hl-type,.hl .hl-entity.hl-name.hl-class,.hl .hl-entity.hl-name.hl-struct,.hl .hl-entity.hl-name.hl-enum,.hl .hl-entity.hl-name.hl-trait,.hl .hl-entity.hl-name.hl-interface,.hl .hl-support.hl-type,.hl .hl-support.hl-class,.hl .hl-entity.hl-other.hl-inherited-class,.hl .hl-storage.hl-type.hl-primitive,.hl .hl-storage.hl-type.hl-numeric{color:var(--type)}
+.hl .hl-entity.hl-other.hl-attribute-name,.hl .hl-meta.hl-decorator,.hl .hl-meta.hl-annotation,.hl .hl-entity.hl-name.hl-decorator,.hl .hl-meta.hl-attribute{color:var(--bool)}
+.hl .hl-entity.hl-name.hl-tag,.hl .hl-meta.hl-mapping.hl-key,.hl .hl-entity.hl-name.hl-key,.hl .hl-support.hl-type.hl-property-name{color:var(--key)}
+.hl .hl-markup.hl-heading{color:var(--accent);font-weight:600}
+.hl .hl-markup.hl-bold{font-weight:600}.hl .hl-markup.hl-italic{font-style:italic}
+.hl .hl-markup.hl-deleted,.hl .hl-invalid{color:var(--err)}
+
+/* notebooks */
+.nb{max-width:1100px}
+.cell{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:8px;margin:0 0 10px}
+.cell .prompt{font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);text-align:right;padding-top:10px;white-space:nowrap}
+.cell .prompt.out{color:var(--bool)}
+.cell pre.src{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;padding:8px 12px;background:var(--head);border:1px solid var(--line);border-radius:8px;overflow:auto;white-space:pre;user-select:text;-webkit-user-select:text}
+.md-cell .md{max-width:880px;padding:0 2px}
+.md-cell .md>:first-child{margin-top:.2em}
+.out-cell{margin-top:-4px}
+.outputs{min-width:0;padding-top:6px}
+.output{margin:0 0 6px}
+pre.output{font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;padding:2px 0;user-select:text;-webkit-user-select:text}
+pre.output.stderr{background:var(--errbg);border-radius:6px;padding:6px 10px}
+.output.image img{max-width:100%;height:auto;background:var(--imgbg);border-radius:4px}
+.output.html{overflow:auto;max-height:70vh}
+.output.html table{border:1px solid var(--line);margin:2px 0}
+.output.html th{position:static}
+.output .more{color:var(--muted);font-style:italic}
 "#;
 
 const JS: &str = r#"

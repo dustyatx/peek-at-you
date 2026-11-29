@@ -13,10 +13,12 @@
 
 use std::fmt::Write as _;
 use std::path::Path;
+use std::time::Instant;
 
 use pulldown_cmark::{CodeBlockKind, Event, Options, Parser, Tag, TagEnd};
 
-use crate::{bytes, esc, page, toolbar};
+use crate::code_view::{HIGHLIGHT_BUDGET, highlight, syntax_for_token};
+use crate::{bytes, esc, page, read_prefix, toolbar};
 
 const MAX_BYTES: u64 = 16 * 1024 * 1024;
 
@@ -198,6 +200,11 @@ pub fn render(path: &Path, flavor: Flavor) -> String {
 
 /// Markdown → sanitised HTML. Returns the HTML and the number of Mermaid diagrams.
 pub fn markdown_to_html(text: &str) -> (String, usize) {
+    markdown_to_html_until(text, Instant::now() + HIGHLIGHT_BUDGET)
+}
+
+/// Like `markdown_to_html`; code blocks are syntax highlighted until `deadline`.
+pub fn markdown_to_html_until(text: &str, deadline: Instant) -> (String, usize) {
     let opts = Options::ENABLE_TABLES
         | Options::ENABLE_FOOTNOTES
         | Options::ENABLE_STRIKETHROUGH
@@ -242,9 +249,12 @@ pub fn markdown_to_html(text: &str) -> (String, usize) {
                         .chars()
                         .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '+')
                         .collect();
+                    let code = match syntax_for_token(&lang) {
+                        Some(s) => highlight(&src, s, deadline).0,
+                        None => esc(&src),
+                    };
                     format!(
-                        "<pre><code class=\"language-{cls}\">{}</code></pre>\n",
-                        esc(&src)
+                        "<pre class=\"hl\"><code class=\"language-{cls}\">{code}</code></pre>\n"
                     )
                 };
                 events.push(Event::Html(html.into()));
@@ -367,8 +377,12 @@ fn flatten_deep_nesting(events: Vec<Event<'_>>) -> Vec<Event<'_>> {
     out
 }
 
-fn sanitize(html: &str) -> String {
+/// Cleans untrusted HTML (raw HTML in Markdown, notebook outputs). Classes are
+/// allowed on a few tags so highlighted code and pandas tables keep their styling.
+pub(crate) fn sanitize(html: &str) -> String {
     ammonia::Builder::default()
+        .add_tag_attributes("span", &["class"])
+        .add_tag_attributes("table", &["class"])
         .add_tag_attributes("pre", &["class"])
         .add_tag_attributes("code", &["class"])
         .add_tag_attributes("div", &["class"])
@@ -378,15 +392,6 @@ fn sanitize(html: &str) -> String {
         .add_tag_attributes("th", &["style"])
         .clean(html)
         .to_string()
-}
-
-fn read_prefix(path: &Path, limit: u64) -> std::io::Result<Vec<u8>> {
-    use std::io::Read;
-    let mut buf = Vec::new();
-    std::fs::File::open(path)?
-        .take(limit)
-        .read_to_end(&mut buf)?;
-    Ok(buf)
 }
 
 #[cfg(test)]
@@ -428,6 +433,7 @@ mod tests {
         assert_eq!(n, 2);
         assert_eq!(h.matches("class=\"mermaid\"").count(), 2);
         assert!(h.contains("language-rust"));
+        assert!(h.contains("hl-"), "fenced code not highlighted");
         assert!(!h.contains("<script"));
         assert!(h.contains("A--&gt;B"));
     }

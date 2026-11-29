@@ -140,3 +140,54 @@ fn hostile_markdown_html_is_sanitised() {
     assert!(!body.contains("onerror"));
     assert!(!body.contains("href=\"javascript"));
 }
+
+#[test]
+fn notebook_not_json() {
+    let h = render_bytes("broken.ipynb", b"{\"cells\": [");
+    assert!(h.contains("class=\"error\""));
+}
+
+#[test]
+fn notebook_deep_json() {
+    render_bytes("deep.ipynb", &nested("[", "]", 100_000));
+}
+
+#[test]
+fn notebook_wrong_shapes() {
+    render_bytes(
+        "shapes.ipynb",
+        br#"{"cells":[1,"x",{"cell_type":"code","source":7,"outputs":{"a":1}},{"cell_type":"code","outputs":[{"output_type":"display_data","data":[]}]}],"metadata":[]}"#,
+    );
+}
+
+#[test]
+fn code_minified_line() {
+    let mut s = b"var a=".to_vec();
+    s.extend("1+".repeat(500_000).as_bytes());
+    let h = render_bytes("min.js", &s);
+    assert!(
+        !h.contains("<span class=\"hl-"),
+        "huge lines should not be highlighted"
+    );
+}
+
+#[test]
+fn code_unterminated_everything() {
+    render_bytes(
+        "open.py",
+        "\"\"\"\n(((\n[[[\n'''\n".repeat(20_000).as_bytes(),
+    );
+    render_bytes("open.rs", "/* /* r#\"\n".repeat(50_000).as_bytes());
+}
+
+#[test]
+fn code_binary_with_code_extension() {
+    let h = render_bytes("bin.rs", &[0u8, 159, 146, 150, 0, 1, 2]);
+    assert!(h.contains("binary"));
+}
+
+#[test]
+fn markdown_many_code_blocks() {
+    let s = "```python\nx = [1, 2, 3]\n```\n".repeat(20_000);
+    render_bytes("blocks.md", s.as_bytes());
+}

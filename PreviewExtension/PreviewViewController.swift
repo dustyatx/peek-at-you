@@ -2,7 +2,7 @@ import Cocoa
 import Quartz
 import WebKit
 
-/// Quick Look preview for Parquet, JSON, YAML, Markdown and Mermaid files.
+/// Quick Look preview for Parquet, JSON, YAML, Markdown, Mermaid, Jupyter notebooks and source code.
 ///
 /// The Rust core renders the file to an HTML page; it is shown in a WKWebView
 /// so the page's controls work (expand/collapse all, tree/text toggle, copy,
@@ -41,7 +41,7 @@ final class PreviewViewController: NSViewController, QLPreviewingController, WKN
         let path = url.path
         // Only inject the (large) Mermaid library for documents that may contain diagrams.
         let ext = url.pathExtension.lowercased()
-        let mayHaveDiagrams = ["md", "markdown", "mdown", "mkd", "mkdn", "mmd", "mermaid"].contains(ext)
+        let mayHaveDiagrams = ["md", "markdown", "mdown", "mkd", "mkdn", "mmd", "mermaid", "ipynb"].contains(ext)
 
         DispatchQueue.global(qos: .userInitiated).async {
             let html: String
