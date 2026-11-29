@@ -11,6 +11,6 @@
 	<true/>
 	<!-- Preview settings written by the host app (window width, text size). -->
 	<key>com.apple.security.temporary-exception.shared-preference.read-only</key>
-	<array><string>local.finderpreview.shared</string></array>
+	<array><string>local.peekatyou.shared</string></array>
 </dict>
 </plist>

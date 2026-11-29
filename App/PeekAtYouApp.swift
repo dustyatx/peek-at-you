@@ -4,7 +4,7 @@ import SwiftUI
 /// previews (launching it once registers the extension) and holds the preview
 /// settings.
 @main
-struct FinderPreviewApp: App {
+struct PeekAtYouApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
@@ -22,7 +22,7 @@ struct FinderPreviewApp: App {
 /// sandboxed extension may read (see both .entitlements files); the extension
 /// maps the names to sizes (`PreviewSettings` in PreviewViewController.swift).
 enum SharedSettings {
-    static let suite = "local.finderpreview.shared"
+    static let suite = "local.peekatyou.shared"
     static let store = UserDefaults(suiteName: suite)
     static let windowWidthKey = "documentWindowWidth"
     static let textSizeKey = "textSize"
@@ -77,7 +77,7 @@ struct ContentView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Finder Preview").font(.title).bold()
+            Text("PeekAtYou").font(.title).bold()
             Text("Select a file in Finder and press Space.")
                 .foregroundColor(.secondary)
             VStack(alignment: .leading, spacing: 6) {

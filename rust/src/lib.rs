@@ -102,7 +102,7 @@ fn video_page(path: &Path) -> String {
         &format!(
             "<div class=\"stats\"><div class=\"stat\"><div class=\"label\">Type</div><div class=\"value\">MPEG-2 transport stream video</div></div>\
              <div class=\"stat\"><div class=\"label\">Size</div><div class=\"value\">{}</div></div></div>\
-             <div class=\"note\">Finder Preview handles <code>.ts</code> files as TypeScript. Open this video in QuickTime Player or another video app to play it.</div>",
+             <div class=\"note\">PeekAtYou handles <code>.ts</code> files as TypeScript. Open this video in QuickTime Player or another video app to play it.</div>",
             bytes(size)
         ),
     )

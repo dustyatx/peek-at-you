@@ -1,4 +1,4 @@
-Third-party software bundled with Finder Preview (JavaScript)
+Third-party software bundled with PeekAtYou (JavaScript)
 =============================================================
 
 vendor/mermaid.min.js is Mermaid 12.3.0, byte-identical to dist/mermaid.min.js in

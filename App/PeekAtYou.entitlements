@@ -6,6 +6,6 @@
 	<true/>
 	<!-- Preview settings live in this shared preferences domain; the extension reads them. -->
 	<key>com.apple.security.temporary-exception.shared-preference.read-write</key>
-	<array><string>local.finderpreview.shared</string></array>
+	<array><string>local.peekatyou.shared</string></array>
 </dict>
 </plist>

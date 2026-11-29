@@ -152,13 +152,13 @@ final class PreviewViewController: NSViewController, QLPreviewingController, WKN
         }
     }
 
-    /// Opens the app that carries this extension (…/Finder Preview.app/Contents/PlugIns/X.appex),
+    /// Opens the app that carries this extension (…/PeekAtYou.app/Contents/PlugIns/X.appex),
     /// whose window holds the preview settings.
     private static func openHostApp() {
         let app = Bundle.main.bundleURL
             .deletingLastPathComponent() // PlugIns
             .deletingLastPathComponent() // Contents
-            .deletingLastPathComponent() // Finder Preview.app
+            .deletingLastPathComponent() // PeekAtYou.app
         guard app.pathExtension == "app" else { return }
         NSWorkspace.shared.open(app)
     }
@@ -170,7 +170,7 @@ struct PreviewSettings {
     var documentWidth: CGFloat
     var textScale: CGFloat
 
-    static let suite = "local.finderpreview.shared"
+    static let suite = "local.peekatyou.shared"
     static let widths: [String: CGFloat] = ["small": 900, "medium": 1000, "large": 1200, "xl": 1440]
     static let textScales: [String: CGFloat] = ["small": 0.9, "medium": 1.0, "large": 1.15, "xl": 1.3]
     static let defaultPreset = "large"

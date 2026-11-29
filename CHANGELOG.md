@@ -10,6 +10,7 @@ First public release.
 - Documents (Markdown, notebooks, source code) open in a tall window with the content in a centred column.
 - Settings in the app: document window width and text size, each Small / Medium / Large / XL (default Large).
 - YAML and JSONC/JSON5 comments are shown in the tree view, next to the keys they belong to.
+- Renamed the project and app to PeekAtYou (bundle IDs and file types now use the `local.peekatyou` prefix).
 - One shared light/dark theme: syntax colours come from the same CSS variables as the rest of the previews.
 - Parquet: summary, schema, key/value metadata and the first 500 rows (at most 200 columns), reading only the pages needed.
 - JSON/YAML: foldable tree with Expand all / Collapse all, Tree/Text toggle and Copy.

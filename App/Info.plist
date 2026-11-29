@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Finder Preview</string>
+	<string>PeekAtYou</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -80,7 +80,7 @@
 	<array>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.mermaid</string>
+			<string>local.peekatyou.mermaid</string>
 			<key>UTTypeDescription</key>
 			<string>Mermaid diagram</string>
 			<key>UTTypeConformsTo</key>
@@ -93,7 +93,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.jsonc</string>
+			<string>local.peekatyou.jsonc</string>
 			<key>UTTypeDescription</key>
 			<string>JSON with comments</string>
 			<key>UTTypeConformsTo</key>
@@ -107,7 +107,7 @@
 		<!-- Notebooks and source code that macOS has no type for (otherwise "dyn.*" types). -->
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.ipynb</string>
+			<string>local.peekatyou.ipynb</string>
 			<key>UTTypeDescription</key>
 			<string>Jupyter notebook</string>
 			<key>UTTypeConformsTo</key>
@@ -122,7 +122,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.rust-source</string>
+			<string>local.peekatyou.rust-source</string>
 			<key>UTTypeDescription</key>
 			<string>Rust source</string>
 			<key>UTTypeConformsTo</key>
@@ -135,7 +135,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.go-source</string>
+			<string>local.peekatyou.go-source</string>
 			<key>UTTypeDescription</key>
 			<string>Go source</string>
 			<key>UTTypeConformsTo</key>
@@ -148,7 +148,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.kotlin-source</string>
+			<string>local.peekatyou.kotlin-source</string>
 			<key>UTTypeDescription</key>
 			<string>Kotlin source</string>
 			<key>UTTypeConformsTo</key>
@@ -161,7 +161,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.scala-source</string>
+			<string>local.peekatyou.scala-source</string>
 			<key>UTTypeDescription</key>
 			<string>Scala source</string>
 			<key>UTTypeConformsTo</key>
@@ -174,7 +174,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.csharp-source</string>
+			<string>local.peekatyou.csharp-source</string>
 			<key>UTTypeDescription</key>
 			<string>C# source</string>
 			<key>UTTypeConformsTo</key>
@@ -187,7 +187,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.jsx-source</string>
+			<string>local.peekatyou.jsx-source</string>
 			<key>UTTypeDescription</key>
 			<string>JavaScript JSX source</string>
 			<key>UTTypeConformsTo</key>
@@ -200,7 +200,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.sql-source</string>
+			<string>local.peekatyou.sql-source</string>
 			<key>UTTypeDescription</key>
 			<string>SQL script</string>
 			<key>UTTypeConformsTo</key>
@@ -213,7 +213,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.julia-source</string>
+			<string>local.peekatyou.julia-source</string>
 			<key>UTTypeDescription</key>
 			<string>Julia source</string>
 			<key>UTTypeConformsTo</key>
@@ -226,7 +226,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.lua-source</string>
+			<string>local.peekatyou.lua-source</string>
 			<key>UTTypeDescription</key>
 			<string>Lua source</string>
 			<key>UTTypeConformsTo</key>
@@ -239,7 +239,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.dart-source</string>
+			<string>local.peekatyou.dart-source</string>
 			<key>UTTypeDescription</key>
 			<string>Dart source</string>
 			<key>UTTypeConformsTo</key>
@@ -252,7 +252,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.haskell-source</string>
+			<string>local.peekatyou.haskell-source</string>
 			<key>UTTypeDescription</key>
 			<string>Haskell source</string>
 			<key>UTTypeConformsTo</key>
@@ -265,7 +265,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.elixir-source</string>
+			<string>local.peekatyou.elixir-source</string>
 			<key>UTTypeDescription</key>
 			<string>Elixir source</string>
 			<key>UTTypeConformsTo</key>
@@ -278,7 +278,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.clojure-source</string>
+			<string>local.peekatyou.clojure-source</string>
 			<key>UTTypeDescription</key>
 			<string>Clojure source</string>
 			<key>UTTypeConformsTo</key>
@@ -291,7 +291,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.ocaml-source</string>
+			<string>local.peekatyou.ocaml-source</string>
 			<key>UTTypeDescription</key>
 			<string>OCaml source</string>
 			<key>UTTypeConformsTo</key>
@@ -304,7 +304,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.zig-source</string>
+			<string>local.peekatyou.zig-source</string>
 			<key>UTTypeDescription</key>
 			<string>Zig source</string>
 			<key>UTTypeConformsTo</key>
@@ -317,7 +317,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.nim-source</string>
+			<string>local.peekatyou.nim-source</string>
 			<key>UTTypeDescription</key>
 			<string>Nim source</string>
 			<key>UTTypeConformsTo</key>
@@ -330,7 +330,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.groovy-source</string>
+			<string>local.peekatyou.groovy-source</string>
 			<key>UTTypeDescription</key>
 			<string>Groovy source</string>
 			<key>UTTypeConformsTo</key>
@@ -343,7 +343,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.terraform-source</string>
+			<string>local.peekatyou.terraform-source</string>
 			<key>UTTypeDescription</key>
 			<string>Terraform configuration</string>
 			<key>UTTypeConformsTo</key>
@@ -356,7 +356,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.vue-source</string>
+			<string>local.peekatyou.vue-source</string>
 			<key>UTTypeDescription</key>
 			<string>Vue component</string>
 			<key>UTTypeConformsTo</key>
@@ -369,7 +369,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.svelte-source</string>
+			<string>local.peekatyou.svelte-source</string>
 			<key>UTTypeDescription</key>
 			<string>Svelte component</string>
 			<key>UTTypeConformsTo</key>
@@ -382,7 +382,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.scss-source</string>
+			<string>local.peekatyou.scss-source</string>
 			<key>UTTypeDescription</key>
 			<string>Sass stylesheet</string>
 			<key>UTTypeConformsTo</key>
@@ -395,7 +395,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.fish-script</string>
+			<string>local.peekatyou.fish-script</string>
 			<key>UTTypeDescription</key>
 			<string>fish shell script</string>
 			<key>UTTypeConformsTo</key>
@@ -408,7 +408,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.toml</string>
+			<string>local.peekatyou.toml</string>
 			<key>UTTypeDescription</key>
 			<string>TOML document</string>
 			<key>UTTypeConformsTo</key>
@@ -421,7 +421,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.ini</string>
+			<string>local.peekatyou.ini</string>
 			<key>UTTypeDescription</key>
 			<string>INI configuration</string>
 			<key>UTTypeConformsTo</key>
@@ -434,7 +434,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.dockerfile</string>
+			<string>local.peekatyou.dockerfile</string>
 			<key>UTTypeDescription</key>
 			<string>Dockerfile</string>
 			<key>UTTypeConformsTo</key>

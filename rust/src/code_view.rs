@@ -233,7 +233,7 @@ mod tests {
         // Every extension the app registers a code type for (App/Info.plist).
         let plist = include_str!("../../App/Info.plist");
         let mut checked = 0;
-        for decl in plist.split("<string>local.finderpreview.").skip(1) {
+        for decl in plist.split("<string>local.peekatyou.").skip(1) {
             if decl.starts_with("ipynb") || decl.starts_with("mermaid") || decl.starts_with("jsonc")
             {
                 continue;

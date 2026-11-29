@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Finder Preview</string>
+	<string>PeekAtYou</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -32,12 +32,12 @@
 			<array>
 				<string>org.apache.parquet</string>
 				<string>public.json</string>
-				<string>local.finderpreview.jsonc</string>
+				<string>local.peekatyou.jsonc</string>
 				<string>public.yaml</string>
 				<string>net.daringfireball.markdown</string>
-				<string>local.finderpreview.mermaid</string>
+				<string>local.peekatyou.mermaid</string>
 				<string>public.markdown</string>
-				<string>local.finderpreview.ipynb</string>
+				<string>local.peekatyou.ipynb</string>
 				<string>public.source-code</string>
 				<string>public.script</string>
 				<string>public.python-script</string>
@@ -63,31 +63,31 @@
 				<string>public.assembly-source</string>
 				<string>com.apple.rez-source</string>
 				<string>public.css</string>
-				<string>local.finderpreview.rust-source</string>
-				<string>local.finderpreview.go-source</string>
-				<string>local.finderpreview.kotlin-source</string>
-				<string>local.finderpreview.scala-source</string>
-				<string>local.finderpreview.csharp-source</string>
-				<string>local.finderpreview.jsx-source</string>
-				<string>local.finderpreview.sql-source</string>
-				<string>local.finderpreview.julia-source</string>
-				<string>local.finderpreview.lua-source</string>
-				<string>local.finderpreview.dart-source</string>
-				<string>local.finderpreview.haskell-source</string>
-				<string>local.finderpreview.elixir-source</string>
-				<string>local.finderpreview.clojure-source</string>
-				<string>local.finderpreview.ocaml-source</string>
-				<string>local.finderpreview.zig-source</string>
-				<string>local.finderpreview.nim-source</string>
-				<string>local.finderpreview.groovy-source</string>
-				<string>local.finderpreview.terraform-source</string>
-				<string>local.finderpreview.vue-source</string>
-				<string>local.finderpreview.svelte-source</string>
-				<string>local.finderpreview.scss-source</string>
-				<string>local.finderpreview.fish-script</string>
-				<string>local.finderpreview.toml</string>
-				<string>local.finderpreview.ini</string>
-				<string>local.finderpreview.dockerfile</string>
+				<string>local.peekatyou.rust-source</string>
+				<string>local.peekatyou.go-source</string>
+				<string>local.peekatyou.kotlin-source</string>
+				<string>local.peekatyou.scala-source</string>
+				<string>local.peekatyou.csharp-source</string>
+				<string>local.peekatyou.jsx-source</string>
+				<string>local.peekatyou.sql-source</string>
+				<string>local.peekatyou.julia-source</string>
+				<string>local.peekatyou.lua-source</string>
+				<string>local.peekatyou.dart-source</string>
+				<string>local.peekatyou.haskell-source</string>
+				<string>local.peekatyou.elixir-source</string>
+				<string>local.peekatyou.clojure-source</string>
+				<string>local.peekatyou.ocaml-source</string>
+				<string>local.peekatyou.zig-source</string>
+				<string>local.peekatyou.nim-source</string>
+				<string>local.peekatyou.groovy-source</string>
+				<string>local.peekatyou.terraform-source</string>
+				<string>local.peekatyou.vue-source</string>
+				<string>local.peekatyou.svelte-source</string>
+				<string>local.peekatyou.scss-source</string>
+				<string>local.peekatyou.fish-script</string>
+				<string>local.peekatyou.toml</string>
+				<string>local.peekatyou.ini</string>
+				<string>local.peekatyou.dockerfile</string>
 			</array>
 			<key>QLSupportsSearchableItems</key>
 			<false/>

@@ -2,7 +2,7 @@
 title: Sample document
 tags: [demo, mermaid]
 ---
-# Finder Preview sample
+# PeekAtYou sample
 
 Some **bold**, _italic_, ~~strike~~, `inline code` and a [link](https://example.com).
 

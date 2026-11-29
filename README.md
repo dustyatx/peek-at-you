@@ -2,8 +2,6 @@
 
 <h1 align="center">PeekAtYou</h1>
 
-The app is still named Finder Preview in Finder and Quick Look.
-
 A macOS Quick Look extension: select a file in Finder, press **Space**.
 
 | Format | Extensions | Preview |
@@ -21,11 +19,11 @@ Markdown code blocks (in `.md` files and notebooks) are highlighted too.
 
 Documents (Markdown, notebooks and source code) open in a tall window, about 90% of the screen height, with the content in a centred column. Parquet, JSON and YAML keep a wider, shorter window.
 
-**Settings.** Open the Finder Preview app (or its Settings, ⌘,) to pick:
+**Settings.** Open the PeekAtYou app (or its Settings, ⌘,) to pick:
 - **Document width**: Small 900 · Medium 1,000 · Large 1,200 · XL 1,440 points (default Large).
 - **Text size**: Small 90% · Medium 100% · Large 115% · XL 130%, for every preview (default Large).
 
-The sliders button at the right end of every preview's header opens the app. Settings apply the next time you press Space. The app stores them in the `local.finderpreview.shared` preferences domain, which the sandboxed extension may read (see the two `.entitlements` files). From a terminal: `defaults write local.finderpreview.shared textSize xl` (values `small`, `medium`, `large`, `xl`; keys `textSize`, `documentWindowWidth`).
+The sliders button at the right end of every preview's header opens the app. Settings apply the next time you press Space. The app stores them in the `local.peekatyou.shared` preferences domain, which the sandboxed extension may read (see the two `.entitlements` files). From a terminal: `defaults write local.peekatyou.shared textSize xl` (values `small`, `medium`, `large`, `xl`; keys `textSize`, `documentWindowWidth`).
 
 **One theme.** Every preview is styled by one shared stylesheet (`CSS` in `rust/src/lib.rs`): a set of colour variables for light and dark mode that follows the system appearance. Syntax highlighting only tags tokens with classes (`hl-keyword`, `hl-string`, …); those classes use the same variables, so code, JSON trees and tables share one palette. Change a colour there and it changes everywhere.
 
@@ -48,7 +46,7 @@ Diagrams follow light/dark mode. Mermaid is bundled, so previews work offline.
 ./build.sh
 ```
 
-You need Xcode (the full app) and [Rust](https://rustup.rs). The script builds a universal (Apple Silicon + Intel) app, installs it to `~/Applications/Finder Preview.app` and registers the extension.
+You need Xcode (the full app) and [Rust](https://rustup.rs). The script builds a universal (Apple Silicon + Intel) app, installs it to `~/Applications/PeekAtYou.app` and registers the extension.
 
 The app is ad-hoc signed for local use. If macOS won't load the extension, sign it with your Apple ID's team (a free account works):
 
@@ -56,7 +54,7 @@ The app is ad-hoc signed for local use. If macOS won't load the extension, sign 
 TEAM_ID=ABCDE12345 ./build.sh
 ```
 
-Check the extension is enabled: **System Settings › General › Login Items & Extensions › Quick Look › Finder Preview**, or `pluginkit -m -v -i local.finderpreview.app.preview` (a leading `+` means enabled).
+Check the extension is enabled: **System Settings › General › Login Items & Extensions › Quick Look › PeekAtYou**, or `pluginkit -m -v -i local.peekatyou.app.preview` (a leading `+` means enabled).
 
 Quick test without Finder:
 
@@ -66,12 +64,12 @@ qlmanage -p samples/nested.json
 
 Step-by-step build, verification and troubleshooting instructions are in [BUILDING.md](BUILDING.md).
 
-To work on it in Xcode, open `FinderPreview.xcodeproj`. Its pre-build step rebuilds the Rust core. The project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen); after editing `project.yml`, run `REGEN=1 ./build.sh` or `xcodegen generate`. See [CONTRIBUTING.md](CONTRIBUTING.md).
+To work on it in Xcode, open `PeekAtYou.xcodeproj`. Its pre-build step rebuilds the Rust core. The project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen); after editing `project.yml`, run `REGEN=1 ./build.sh` or `xcodegen generate`. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## How it works
 
 ```
-Finder ──Space──▶ FinderPreviewExtension.appex (Swift, WKWebView)
+Finder ──Space──▶ PeekAtYouExtension.appex (Swift, WKWebView)
                      │  fp_render_html(path)  (C ABI)
                      ▼
                   rust/  preview_core  ──▶ one self-contained HTML page
@@ -79,7 +77,7 @@ Finder ──Space──▶ FinderPreviewExtension.appex (Swift, WKWebView)
 
 - `rust/`: all parsing and HTML generation (`parquet_view.rs`, `tree_view.rs`, `markdown_view.rs`, `code_view.rs`, `notebook_view.rs`). The same page works in any browser; see the test harness below.
 - `PreviewExtension/`: a view-based Quick Look extension. It shows the page in a WKWebView so the buttons work (Quick Look's plain HTML previews don't run JavaScript). **Copy** goes through Swift to the system pasteboard. Links open in your default browser.
-- `App/`: a minimal host app that carries the extension and declares the file types (`org.apache.parquet`, `public.yaml`, `net.daringfireball.markdown`, `local.finderpreview.mermaid`, `local.finderpreview.ipynb`, and `local.finderpreview.*` types for source files macOS has no type for, such as Rust, Go, Kotlin and TOML).
+- `App/`: a minimal host app that carries the extension and declares the file types (`org.apache.parquet`, `public.yaml`, `net.daringfireball.markdown`, `local.peekatyou.mermaid`, `local.peekatyou.ipynb`, and `local.peekatyou.*` types for source files macOS has no type for, such as Rust, Go, Kotlin and TOML).
 - `vendor/mermaid.min.js`: Mermaid 12.3.0, injected only for Markdown, Mermaid and notebook files.
 
 ### Parquet never loads the whole file
@@ -126,4 +124,4 @@ cargo run --release --bin previewhtml -- --mermaid-src mermaid.min.js ../samples
 
 ## Third-party software
 
-Finder Preview bundles [Mermaid](https://github.com/mermaid-js/mermaid) (MIT) and compiles in Rust crates including Apache Arrow/Parquet, serde_json, yaml-rust2, pulldown-cmark, ammonia and syntect (with grammars from two-face / bat). Their licenses are in [`licenses/`](licenses/) and are shipped inside the app.
+PeekAtYou bundles [Mermaid](https://github.com/mermaid-js/mermaid) (MIT) and compiles in Rust crates including Apache Arrow/Parquet, serde_json, yaml-rust2, pulldown-cmark, ammonia and syntect (with grammars from two-face / bat). Their licenses are in [`licenses/`](licenses/) and are shipped inside the app.

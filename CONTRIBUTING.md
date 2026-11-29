@@ -9,7 +9,7 @@ Bug reports with a small sample file are the most useful thing you can send. Ple
 | `rust/` | `preview_core`: all parsing and HTML generation. Every format lives here, and it builds and tests on any OS. |
 | `PreviewExtension/` | The Quick Look extension (Swift): a WKWebView that shows the page `preview_core` returns. |
 | `App/` | Host app that carries the extension and declares the file types. |
-| `project.yml` | XcodeGen spec. `FinderPreview.xcodeproj` is generated from it and committed. |
+| `project.yml` | XcodeGen spec. `PeekAtYou.xcodeproj` is generated from it and committed. |
 | `vendor/` | Bundled Mermaid (see `vendor/README.md`). |
 | `licenses/` | Third-party notices, bundled into the app. |
 | `samples/` | Test files for every format. |
@@ -37,7 +37,7 @@ Full instructions: [BUILDING.md](BUILDING.md).
 
 ```bash
 ./build.sh            # builds, installs to ~/Applications and registers the extension
-REGEN=1 ./build.sh    # also regenerates FinderPreview.xcodeproj after editing project.yml
+REGEN=1 ./build.sh    # also regenerates PeekAtYou.xcodeproj after editing project.yml
 ```
 
 If you change `project.yml`, run `xcodegen generate` and commit the regenerated project. CI checks that they match.
