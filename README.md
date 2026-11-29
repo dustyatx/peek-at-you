@@ -7,6 +7,7 @@ A macOS Quick Look extension: select a file in Finder, press **Space**.
 | Parquet | `.parquet` `.parq` | Summary (rows, columns, row groups, sizes, codecs, writer), first 500 rows as a table, schema per column (types, compression, sizes, null counts), key/value metadata |
 | JSON | `.json` | Foldable tree · **Expand all / Collapse all** · **Tree / Text** toggle · **Copy**. Minified JSON is pretty-printed in Text view |
 | YAML | `.yaml` `.yml` | Same as JSON; multi-document files show one tree per document |
+| JSON with comments | `.jsonc` `.json5` | Same as JSON; trailing commas allowed |
 | Markdown | `.md` `.markdown` … | GitHub-flavoured (tables, task lists, footnotes, front matter) · **Rendered / Source** toggle · **Copy** |
 | Mermaid | `.mmd` `.mermaid` | Rendered diagram, with or without ```` ```mermaid ```` fences |
 | Jupyter notebook | `.ipynb` | Markdown cells rendered, code cells highlighted in the kernel's language, saved outputs (text, errors, plots, pandas tables, Markdown) · **Notebook / Code** toggle (Code is the notebook as one script) · **Copy** |
@@ -27,6 +28,8 @@ The sliders button at the right end of every preview's header opens the app. Set
 `.ts` files: macOS types `.ts` as MPEG-2 video (`public.mpeg-2-transport-stream`) and always uses its own video previewer for it. Claiming that type, or declaring our own `.ts` type, doesn't change this (tested on macOS 14), so TypeScript `.ts` files get the system preview. `.tsx` and the other extensions listed work. The core itself handles `.ts` correctly (TypeScript, or a short info card for real video), so `previewhtml` works on them.
 
 Option-click a tree node to open or close it and everything inside it.
+
+Comments in YAML and JSONC/JSON5 files show in the tree in muted text: a comment at the end of a line sits next to its key, comment lines above a key sit above it, and header comments sit at the top.
 
 Mermaid diagrams also render inside Markdown, from:
 - ```` ```mermaid ```` fences,

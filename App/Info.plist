@@ -91,6 +91,19 @@
 				<array><string>mmd</string><string>mermaid</string></array>
 			</dict>
 		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.finderpreview.jsonc</string>
+			<key>UTTypeDescription</key>
+			<string>JSON with comments</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.plain-text</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>jsonc</string><string>json5</string></array>
+			</dict>
+		</dict>
 		<!-- Notebooks and source code that macOS has no type for (otherwise "dyn.*" types). -->
 		<dict>
 			<key>UTTypeIdentifier</key>

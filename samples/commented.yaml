@@ -1,0 +1,16 @@
+# Example training config with comments.
+# Comments show in the tree next to the key they belong to.
+training:
+  max_seq_length: 8192    # longest record is 7,382 tokens
+  num_epochs: 2
+  learning_rate: 0.0002   # 2e-4
+
+  # Evaluate ten times per run.
+  eval_steps: 0.1
+lora:
+  r: 64
+  target_modules:
+    - q_proj  # attention
+    - v_proj
+notes: |
+  # This line is text inside a block scalar, not a comment.

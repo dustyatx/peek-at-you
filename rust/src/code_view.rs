@@ -234,7 +234,8 @@ mod tests {
         let plist = include_str!("../../App/Info.plist");
         let mut checked = 0;
         for decl in plist.split("<string>local.finderpreview.").skip(1) {
-            if decl.starts_with("ipynb") || decl.starts_with("mermaid") {
+            if decl.starts_with("ipynb") || decl.starts_with("mermaid") || decl.starts_with("jsonc")
+            {
                 continue;
             }
             let decl = &decl[..decl.find("</dict>").unwrap()];

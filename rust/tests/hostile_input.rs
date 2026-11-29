@@ -216,3 +216,25 @@ fn ts_typescript_vs_video() {
     let h = render_bytes("g.ts", b"G\n".repeat(400).as_slice());
     assert!(!h.contains("transport stream"));
 }
+
+#[test]
+fn jsonc_deep_with_comment() {
+    let mut s = b"// c\n".to_vec();
+    s.extend(nested("[", "]", 100_000));
+    render_bytes("deep.jsonc", &s);
+}
+
+#[test]
+fn jsonc_unterminated() {
+    render_bytes("open.jsonc", b"{\"a\": 1 /* never closed");
+    render_bytes("str.jsonc", b"// x\n{\"a\": \"never closed");
+}
+
+#[test]
+fn many_comments() {
+    let mut s = String::new();
+    for i in 0..50_000 {
+        s.push_str(&format!("# c{i}\nk{i}: {i} # t\n"));
+    }
+    render_bytes("comments.yaml", s.as_bytes());
+}

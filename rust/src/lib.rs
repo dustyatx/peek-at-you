@@ -19,6 +19,7 @@ use std::ffi::{CStr, CString, c_char};
 use std::path::Path;
 
 pub mod code_view;
+pub mod comments;
 pub mod markdown_view;
 pub mod notebook_view;
 pub mod parquet_view;
@@ -47,7 +48,7 @@ pub fn detect(path: &Path) -> Kind {
         .unwrap_or_default();
     match ext.as_str() {
         "parquet" | "parq" | "pq" => return Kind::Parquet,
-        "json" | "geojson" | "jsonc" => return Kind::Json,
+        "json" | "geojson" | "jsonc" | "json5" => return Kind::Json,
         "yaml" | "yml" => return Kind::Yaml,
         "md" | "markdown" | "mdown" | "mkd" | "mkdn" => return Kind::Markdown,
         "mmd" | "mermaid" => return Kind::Mermaid,
@@ -353,6 +354,9 @@ th.rownum{z-index:2}
 .tree .num{color:var(--num);text-align:left}
 .tree .bool{color:var(--bool)}
 .tree .more{color:var(--muted);font-style:italic}
+.tree .cm{color:var(--muted);font-style:italic;white-space:pre-wrap}
+.tree div.cm{padding-left:14px}
+.tree span.cm{margin-left:1.5em}
 pre.text{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;white-space:pre;overflow:auto;padding:10px 12px;background:var(--head);border:1px solid var(--line);border-radius:8px;user-select:text;-webkit-user-select:text}
 [hidden]{display:none!important}
 

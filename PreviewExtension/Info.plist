@@ -32,6 +32,7 @@
 			<array>
 				<string>org.apache.parquet</string>
 				<string>public.json</string>
+				<string>local.finderpreview.jsonc</string>
 				<string>public.yaml</string>
 				<string>net.daringfireball.markdown</string>
 				<string>local.finderpreview.mermaid</string>

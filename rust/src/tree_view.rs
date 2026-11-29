@@ -6,6 +6,7 @@ use std::path::Path;
 
 use yaml_rust2::{Yaml, YamlLoader};
 
+use crate::comments::{self, Comments, SEP};
 use crate::{bytes, esc, num, page, toolbar, truncate};
 
 /// Files above this size are shown as (truncated) text only.
@@ -77,6 +78,7 @@ pub fn render(path: &Path, format: Format) -> String {
     }
 
     // Parse (unless the file is too big for a tree).
+    let mut notes = Comments::default();
     let parsed: Result<(Vec<Node>, Option<String>), String> = if size > MAX_TREE_BYTES {
         Err(format!(
             "File is {} — too large for the tree view. Showing the first {} as text.",
@@ -85,8 +87,8 @@ pub fn render(path: &Path, format: Format) -> String {
         ))
     } else {
         match format {
-            Format::Json => parse_json(&text),
-            Format::Yaml => parse_yaml(&text),
+            Format::Json => parse_json(&text, &mut notes),
+            Format::Yaml => parse_yaml(&text, &mut notes),
         }
     };
 
@@ -100,11 +102,13 @@ pub fn render(path: &Path, format: Format) -> String {
         (t, false) => t.to_string(),
     };
 
+    let comment_count = notes.count();
     let mut r = Renderer {
         out: String::new(),
         nodes: 0,
         quote_keys: format == Format::Json,
         hit_limit: false,
+        notes,
     };
     let multi = roots.len() > 1;
     for (i, root) in roots.iter().enumerate() {
@@ -113,7 +117,18 @@ pub fn render(path: &Path, format: Format) -> String {
         } else {
             None
         };
-        r.node(label.as_deref().map(KeyKind::Label), root, 0, roots.len());
+        r.node(
+            label.as_deref().map(KeyKind::Label),
+            root,
+            0,
+            roots.len(),
+            &i.to_string(),
+        );
+    }
+    if !roots.is_empty() {
+        for c in r.notes.rest() {
+            let _ = write!(r.out, "<div class=\"cm\">{}</div>", esc(&c));
+        }
     }
 
     let tree_ok = error.is_none();
@@ -124,6 +139,14 @@ pub fn render(path: &Path, format: Format) -> String {
     let _ = write!(meta, " · {}", bytes(size));
     if tree_ok {
         let _ = write!(meta, " · {} nodes", num(r.nodes as u64));
+        if comment_count > 0 {
+            let _ = write!(
+                meta,
+                " · {} comment{}",
+                num(comment_count as u64),
+                if comment_count == 1 { "" } else { "s" }
+            );
+        }
     }
     let mut body = toolbar("Tree", "Text", true, tree_ok, &meta);
     if let Some(e) = &error {
@@ -172,7 +195,21 @@ fn truncate_bytes(s: &str, max: usize) -> (&str, bool) {
 
 // ---------- parsing ----------
 
-fn parse_json(text: &str) -> Result<(Vec<Node>, Option<String>), String> {
+fn parse_json(text: &str, notes: &mut Comments) -> Result<(Vec<Node>, Option<String>), String> {
+    // JSONC / JSON5: comments are blanked out, then the rest is parsed as JSON,
+    // or as YAML flow syntax when it has trailing commas or other JSON5 bits.
+    if let Some((mut c, stripped)) = comments::json(text) {
+        let root = match serde_json::from_str::<serde_json::Value>(&stripped) {
+            Ok(v) => from_json(v),
+            Err(e) => match YamlLoader::load_from_str(&stripped) {
+                Ok(docs) if docs.len() == 1 => from_yaml(&docs[0]),
+                _ => return Err(format!("Invalid JSON: {e}")),
+            },
+        };
+        comments::locate(&stripped, &mut c);
+        *notes = c;
+        return Ok((vec![root], None));
+    }
     let v: serde_json::Value =
         serde_json::from_str(text).map_err(|e| format!("Invalid JSON: {e}"))?;
     let few_lines = text.trim_end().lines().count() <= 1 && text.len() > 120;
@@ -218,13 +255,18 @@ fn yaml_depth_bound(text: &str) -> usize {
         .unwrap_or(0)
 }
 
-fn parse_yaml(text: &str) -> Result<(Vec<Node>, Option<String>), String> {
+fn parse_yaml(text: &str, notes: &mut Comments) -> Result<(Vec<Node>, Option<String>), String> {
     if yaml_depth_bound(text) > MAX_YAML_DEPTH {
         return Err(format!(
             "YAML is nested more than {MAX_YAML_DEPTH} levels deep — showing it as text."
         ));
     }
     let docs = YamlLoader::load_from_str(text).map_err(|e| format!("Invalid YAML: {e}"))?;
+    let mut c = comments::yaml(text);
+    if !c.is_empty() {
+        comments::locate(text, &mut c);
+        *notes = c;
+    }
     Ok((docs.iter().map(from_yaml).collect(), None))
 }
 
@@ -278,6 +320,7 @@ struct Renderer {
     nodes: usize,
     quote_keys: bool,
     hit_limit: bool,
+    notes: Comments,
 }
 
 impl Renderer {
@@ -316,8 +359,22 @@ impl Renderer {
     }
 
     /// `siblings` is the number of children of this node's parent (for auto-open).
-    fn node(&mut self, key: Option<KeyKind>, n: &Node, depth: usize, siblings: usize) {
+    fn trailing(&mut self, c: Option<String>) {
+        if let Some(c) = c {
+            let _ = write!(self.out, "<span class=\"cm\">{}</span>", esc(&c));
+        }
+    }
+
+    fn node(&mut self, key: Option<KeyKind>, n: &Node, depth: usize, siblings: usize, path: &str) {
         self.nodes += 1;
+        let (before, after) = if self.notes.is_empty() {
+            (Vec::new(), None)
+        } else {
+            self.notes.take(path)
+        };
+        for c in &before {
+            let _ = write!(self.out, "<div class=\"cm\">{}</div>", esc(c));
+        }
         let (open_b, close_b, count) = match n {
             Node::Arr(a) => ("[", "]", a.len()),
             Node::Obj(o) => ("{", "}", o.len()),
@@ -325,6 +382,7 @@ impl Renderer {
                 self.out.push_str("<div class=\"l\">");
                 self.key(key);
                 self.scalar(n);
+                self.trailing(after);
                 self.out.push_str("</div>");
                 return;
             }
@@ -332,7 +390,9 @@ impl Renderer {
         if count == 0 {
             self.out.push_str("<div class=\"l\">");
             self.key(key);
-            let _ = write!(self.out, "<span class=\"p\">{open_b}{close_b}</span></div>");
+            let _ = write!(self.out, "<span class=\"p\">{open_b}{close_b}</span>");
+            self.trailing(after);
+            self.out.push_str("</div>");
             return;
         }
 
@@ -352,9 +412,11 @@ impl Renderer {
         self.key(key);
         let _ = write!(
             self.out,
-            "<span class=\"p\">{open_b}</span><span class=\"ell\">…{close_b}</span><span class=\"c\">{} {unit}</span></summary><div class=\"ch\">",
+            "<span class=\"p\">{open_b}</span><span class=\"ell\">…{close_b}</span><span class=\"c\">{} {unit}</span>",
             num(count as u64)
         );
+        self.trailing(after);
+        self.out.push_str("</summary><div class=\"ch\">");
 
         let mut emitted = 0;
         match n {
@@ -363,7 +425,8 @@ impl Renderer {
                     if self.nodes >= MAX_NODES {
                         break;
                     }
-                    self.node(Some(KeyKind::Index(i)), child, depth + 1, count);
+                    let p = format!("{path}{SEP}{i}");
+                    self.node(Some(KeyKind::Index(i)), child, depth + 1, count, &p);
                     emitted += 1;
                 }
             }
@@ -372,7 +435,8 @@ impl Renderer {
                     if self.nodes >= MAX_NODES {
                         break;
                     }
-                    self.node(Some(KeyKind::Key(k)), child, depth + 1, count);
+                    let p = format!("{path}{SEP}{k}");
+                    self.node(Some(KeyKind::Key(k)), child, depth + 1, count, &p);
                     emitted += 1;
                 }
             }
