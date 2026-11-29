@@ -1,5 +1,6 @@
 import Cocoa
 import Quartz
+import UniformTypeIdentifiers
 import WebKit
 
 /// Quick Look preview for Parquet, JSON, YAML, Markdown, Mermaid, Jupyter notebooks and source code.
@@ -42,6 +43,11 @@ final class PreviewViewController: NSViewController, QLPreviewingController, WKN
         // Only inject the (large) Mermaid library for documents that may contain diagrams.
         let ext = url.pathExtension.lowercased()
         let mayHaveDiagrams = ["md", "markdown", "mdown", "mkd", "mkdn", "mmd", "mermaid", "ipynb"].contains(ext)
+        // Documents (Markdown, notebooks, source code) read top to bottom: open them
+        // in a tall window. The page centres them in a column of limited width.
+        if Self.isDocument(url) {
+            preferredContentSize = Self.documentSize(screen: view.window?.screen)
+        }
 
         DispatchQueue.global(qos: .userInitiated).async {
             let html: String
@@ -60,6 +66,25 @@ final class PreviewViewController: NSViewController, QLPreviewingController, WKN
                 self.webView.loadHTMLString(html, baseURL: nil)
             }
         }
+    }
+
+    private static let documentExtensions: Set<String> = ["md", "markdown", "mdown", "mkd", "mkdn", "ipynb"]
+
+    private static func isDocument(_ url: URL) -> Bool {
+        let ext = url.pathExtension.lowercased()
+        if documentExtensions.contains(ext) { return true }
+        let type = (try? url.resourceValues(forKeys: [.contentTypeKey]))?.contentType
+            ?? UTType(filenameExtension: ext)
+        return type?.conforms(to: .sourceCode) ?? false
+    }
+
+    /// Nearly the full height of the screen; about the width of a page.
+    private static func documentSize(screen: NSScreen?) -> NSSize {
+        guard let visible = (screen ?? NSScreen.main)?.visibleFrame.size else {
+            return NSSize(width: 1000, height: 900)
+        }
+        return NSSize(width: min(1000, visible.width * 0.9),
+                      height: max(680, (visible.height * 0.9).rounded()))
     }
 
     // MARK: WKNavigationDelegate

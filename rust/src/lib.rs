@@ -235,9 +235,19 @@ pub(crate) fn bytes(n: u64) -> String {
 }
 
 pub(crate) fn page(title: &str, body: &str) -> String {
+    page_with_class(title, body, "")
+}
+
+/// A page for reading documents (Markdown, notebooks, code): content in a
+/// centred column of limited width. The extension opens these in a tall window.
+pub(crate) fn doc_page(title: &str, body: &str) -> String {
+    page_with_class(title, body, "doc")
+}
+
+fn page_with_class(title: &str, body: &str, class: &str) -> String {
     format!(
         r#"<!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><title>{t}</title><style>{css}</style></head>
-<body data-mode="view"><h1>{t}</h1>{body}<script>{js}</script></body></html>"#,
+<body class="{class}" data-mode="view"><h1>{t}</h1>{body}<script>{js}</script></body></html>"#,
         t = esc(title),
         css = CSS,
         body = body,
@@ -255,6 +265,8 @@ const CSS: &str = r#"
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:13px -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
 body{padding:16px 18px 24px}
+body.doc{max-width:1000px;margin:0 auto;padding:20px 28px 40px}
+body.doc .md{max-width:none}
 h1{font-size:17px;font-weight:600;margin:0 0 12px;word-break:break-all}
 h2{font-size:14px;font-weight:600;margin:20px 0 8px;display:inline-block}
 .sub{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
@@ -365,7 +377,7 @@ pre.mermaid svg{max-width:100%;height:auto;margin:0 auto;display:block}
 .hl .hl-markup.hl-deleted,.hl .hl-invalid{color:var(--err)}
 
 /* notebooks */
-.nb{max-width:1100px}
+.nb{max-width:none}
 .cell{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:8px;margin:0 0 10px}
 .cell .prompt{font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);text-align:right;padding-top:10px;white-space:nowrap}
 .cell .prompt.out{color:var(--bool)}

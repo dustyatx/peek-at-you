@@ -18,7 +18,7 @@ use std::time::Instant;
 use pulldown_cmark::{CodeBlockKind, Event, Options, Parser, Tag, TagEnd};
 
 use crate::code_view::{HIGHLIGHT_BUDGET, highlight, syntax_for_token};
-use crate::{bytes, esc, page, read_prefix, toolbar};
+use crate::{bytes, doc_page, esc, page, read_prefix, toolbar};
 
 const MAX_BYTES: u64 = 16 * 1024 * 1024;
 
@@ -195,7 +195,11 @@ pub fn render(path: &Path, flavor: Flavor) -> String {
         "<div id=\"view\">{rendered}</div><pre id=\"text\" class=\"text\" hidden>{}</pre>",
         esc(&text)
     );
-    page(&file_name, &body)
+    if label == "Markdown" {
+        doc_page(&file_name, &body)
+    } else {
+        page(&file_name, &body)
+    }
 }
 
 /// Markdown → sanitised HTML. Returns the HTML and the number of Mermaid diagrams.

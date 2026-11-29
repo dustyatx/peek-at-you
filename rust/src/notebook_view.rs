@@ -11,7 +11,7 @@ use serde_json::Value;
 
 use crate::code_view::{HIGHLIGHT_BUDGET, highlight, syntax_for_token};
 use crate::markdown_view::{markdown_to_html_until, sanitize};
-use crate::{bytes, esc, num, page, toolbar, truncate};
+use crate::{bytes, doc_page, esc, num, page, toolbar, truncate};
 
 /// Notebooks larger than this are not parsed.
 const MAX_BYTES: u64 = 96 * 1024 * 1024;
@@ -196,7 +196,7 @@ fn render_notebook(file_name: &str, size: u64, nb: &Value) -> String {
         "<div id=\"view\">{view}</div><pre id=\"text\" class=\"text\" hidden>{}</pre>",
         esc(&script)
     );
-    page(file_name, &body)
+    doc_page(file_name, &body)
 }
 
 fn render_output(o: &Value, out: &mut String, images: &mut usize, deadline: Instant) {

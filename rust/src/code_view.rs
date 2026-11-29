@@ -16,7 +16,7 @@ use syntect::html::{ClassStyle, line_tokens_to_classed_spans};
 use syntect::parsing::{ParseState, ScopeStack, SyntaxReference, SyntaxSet};
 use syntect::util::LinesWithEndings;
 
-use crate::{bytes, esc, num, page, toolbar};
+use crate::{bytes, doc_page, esc, num, page, toolbar};
 
 /// Read at most this much of a source file.
 const MAX_BYTES: u64 = 4 * 1024 * 1024;
@@ -182,7 +182,7 @@ pub fn render(path: &Path) -> String {
         numbered(&code, lines),
         esc(&text)
     );
-    page(&file_name, &body)
+    doc_page(&file_name, &body)
 }
 
 /// Code block with a line-number gutter. `code` is already HTML.
