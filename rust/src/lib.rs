@@ -146,6 +146,11 @@ fn render_file_inline(path: &Path) -> String {
     }
 }
 
+/// Placeholders in `toolbar()` output that `page()` fills with the file name
+/// and the settings button, so every view gets one header row.
+const TITLE_SLOT: &str = "<!--fp:title-->";
+const SETTINGS_SLOT: &str = "<!--fp:settings-->";
+
 /// Sticky toolbar shared by the tree and document views. Expects the page to
 /// contain `#view` (rendered) and `#text` (source) elements.
 pub(crate) fn toolbar(
@@ -164,9 +169,9 @@ pub(crate) fn toolbar(
         String::new()
     };
     format!(
-        "<div class=\"toolbar\">{expand}\
+        "<div class=\"toolbar\">{TITLE_SLOT}{expand}\
          <span class=\"seg\"><button id=\"mode-view\" class=\"on\"{dis}>{}</button><button id=\"mode-text\">{}</button></span>\
-         <button id=\"copy\">Copy</button><span class=\"meta\">{}</span></div>",
+         <button id=\"copy\">Copy</button><span class=\"meta\">{}</span>{SETTINGS_SLOT}</div>",
         esc(view_label),
         esc(text_label),
         esc(meta)
@@ -244,13 +249,30 @@ pub(crate) fn doc_page(title: &str, body: &str) -> String {
     page_with_class(title, body, "doc")
 }
 
+/// One compact header row: file name, the view's controls (if any), file
+/// info and the settings button.
+fn header(title: &str, body: &str) -> String {
+    let name = format!(
+        "<span class=\"title\" title=\"{t}\">{t}</span>",
+        t = esc(title)
+    );
+    let settings = "<button id=\"settings\" class=\"icon\" title=\"Preview settings\" aria-label=\"Preview settings\" hidden>\
+        <svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\"><path d=\"M2 4h12M2 8h12M2 12h12\"/><circle cx=\"5\" cy=\"4\" r=\"1.7\" fill=\"var(--btn)\"/><circle cx=\"11\" cy=\"8\" r=\"1.7\" fill=\"var(--btn)\"/><circle cx=\"7\" cy=\"12\" r=\"1.7\" fill=\"var(--btn)\"/></svg></button>";
+    if body.contains(TITLE_SLOT) {
+        body.replacen(TITLE_SLOT, &name, 1)
+            .replacen(SETTINGS_SLOT, settings, 1)
+    } else {
+        format!("<div class=\"toolbar\">{name}<span class=\"meta\"></span>{settings}</div>{body}")
+    }
+}
+
 fn page_with_class(title: &str, body: &str, class: &str) -> String {
     format!(
         r#"<!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><title>{t}</title><style>{css}</style></head>
-<body class="{class}" data-mode="view"><h1>{t}</h1>{body}<script>{js}</script></body></html>"#,
+<body class="{class}" data-mode="view">{body}<script>{js}</script></body></html>"#,
         t = esc(title),
+        body = header(title, body),
         css = CSS,
-        body = body,
         js = JS
     )
 }
@@ -264,8 +286,8 @@ const CSS: &str = r#"
   --kw:#ff7ab2;--fn:#67d4e8;--type:#d2a8ff;--imgbg:#fff}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:13px -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
-body{padding:16px 18px 24px}
-body.doc{max-width:1000px;margin:0 auto;padding:20px 28px 40px}
+body{padding:0 18px 24px}
+body.doc{max-width:1000px;margin:0 auto;padding:0 28px 40px}
 body.doc .md{max-width:none}
 h1{font-size:17px;font-weight:600;margin:0 0 12px;word-break:break-all}
 h2{font-size:14px;font-weight:600;margin:20px 0 8px;display:inline-block}
@@ -295,7 +317,10 @@ th.rownum{z-index:2}
 .empty{color:var(--muted);padding:12px 0}
 
 /* toolbar */
-.toolbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0 10px;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:10px}
+.toolbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:10px}
+.toolbar .title{font-weight:600;font-size:13px;margin-right:6px;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toolbar button.icon{display:inline-flex;align-items:center;padding:3px 6px;color:var(--muted)}
+.toolbar button.icon:hover{color:var(--fg)}
 .toolbar button{font:inherit;font-size:12px;color:var(--fg);background:var(--btn);border:1px solid var(--line);border-radius:6px;padding:3px 10px;cursor:pointer}
 .toolbar button:hover:not(:disabled){border-color:var(--accent)}
 .toolbar button:disabled{opacity:.4;cursor:default}
@@ -412,6 +437,10 @@ const JS: &str = r#"
       });
     }catch(e){}
   }
+  var gear=$('settings');
+  try{ if(gear&&window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.settings){
+    gear.hidden=false; gear.onclick=function(){webkit.messageHandlers.settings.postMessage('open')};
+  } }catch(e){}
   if(!text) return;
   function setAll(open){ if(!view) return;
     view.querySelectorAll('details').forEach(function(d){d.open=open});

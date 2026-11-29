@@ -26,6 +26,7 @@ final class PreviewViewController: NSViewController, QLPreviewingController, WKN
     override func loadView() {
         let contentController = WKUserContentController()
         contentController.add(WeakScriptHandler(self), name: "copy")
+        contentController.add(WeakScriptHandler(self), name: "settings")
 
         let config = WKWebViewConfiguration()
         config.userContentController = contentController
@@ -136,12 +137,30 @@ final class PreviewViewController: NSViewController, QLPreviewingController, WKN
 
     // MARK: WKScriptMessageHandler
 
-    /// The page's Copy button posts the text here.
+    /// The page's Copy button posts the text here; the gear button posts "settings".
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.name == "copy", let text = message.body as? String else { return }
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString(text, forType: .string)
+        switch message.name {
+        case "copy":
+            guard let text = message.body as? String else { return }
+            let pasteboard = NSPasteboard.general
+            pasteboard.clearContents()
+            pasteboard.setString(text, forType: .string)
+        case "settings":
+            Self.openHostApp()
+        default:
+            break
+        }
+    }
+
+    /// Opens the app that carries this extension (…/Finder Preview.app/Contents/PlugIns/X.appex),
+    /// whose window holds the preview settings.
+    private static func openHostApp() {
+        let app = Bundle.main.bundleURL
+            .deletingLastPathComponent() // PlugIns
+            .deletingLastPathComponent() // Contents
+            .deletingLastPathComponent() // Finder Preview.app
+        guard app.pathExtension == "app" else { return }
+        NSWorkspace.shared.open(app)
     }
 }
 
