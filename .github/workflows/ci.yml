@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Rust core (lint, test, notices)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --release -- -D warnings
+      - run: cargo test --release
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-about
+      - name: Third-party notices are up to date
+        working-directory: .
+        run: |
+          scripts/gen_notices.sh
+          git diff --exit-code licenses/
+
+  macos:
+    name: macOS app (universal build)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Committed Xcode project matches project.yml
+        run: |
+          brew install xcodegen
+          xcodegen generate --quiet
+          git diff --exit-code FinderPreview.xcodeproj
+      - name: Build Rust core
+        run: scripts/build_rust.sh
+      - name: Build app (ad-hoc signed)
+        run: |
+          xcodebuild -project FinderPreview.xcodeproj -target FinderPreview -configuration Release \
+            SYMROOT="$PWD/build" ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build
+      - name: Check bundle
+        run: |
+          APPEX="build/Release/Finder Preview.app/Contents/PlugIns/FinderPreviewExtension.appex"
+          lipo -archs "$APPEX/Contents/MacOS/FinderPreviewExtension"
+          test -f "$APPEX/Contents/Resources/mermaid.min.js"
+          codesign --verify --deep --strict "build/Release/Finder Preview.app"

@@ -1,0 +1,32 @@
+name: Bug report
+description: A file previews wrongly, or not at all
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you expected to see, and what you saw instead. A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: Sample file
+      description: Attach a small file that shows the problem (remove anything private), or describe it. For Parquet, the writer (pyarrow, Spark, DuckDB, …) and codec help.
+  - type: input
+    id: type
+    attributes:
+      label: Content type
+      description: Output of `mdls -name kMDItemContentType <file>`
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac
+      placeholder: macOS 15.2, Apple Silicon
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version

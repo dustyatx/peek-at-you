@@ -1,0 +1,28 @@
+# Service config
+service:
+  name: api
+  replicas: 3
+  ports: [80, 443]
+  env:
+    LOG_LEVEL: debug
+    FEATURE_X: true
+    TIMEOUT: 2.5
+    EMPTY: ~
+defaults: &defaults
+  retries: 5
+  backoff: exponential
+jobs:
+  - name: nightly
+    cron: "0 3 * * *"
+    <<: *defaults
+  - name: hourly
+    cron: "0 * * * *"
+    description: |
+      Multi-line
+      description text
+---
+second_document: yes
+items:
+  - 1
+  - two
+  - {three: 3}

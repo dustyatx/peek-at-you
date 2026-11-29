@@ -1,0 +1,39 @@
+Third-party software bundled with Finder Preview (JavaScript)
+=============================================================
+
+vendor/mermaid.min.js is Mermaid 12.3.0, byte-identical to dist/mermaid.min.js in
+the npm package mermaid@12.3.0 (https://github.com/mermaid-js/mermaid).
+SHA-256: 336df803d87a38b70a01e736e666c8f7601d2ce42f5e47c8fafe5d721074b9a3
+
+It is a single-file bundle that also contains Mermaid's own dependencies. Their
+license headers are kept in the file itself ("Bundled license information" at
+the end of mermaid.min.js). Mermaid 12.3.0's direct dependencies are:
+@braintree/sanitize-url, @iconify/utils, @mermaid-js/parser, @upsetjs/venn.js,
+chevrotain, cytoscape, cytoscape-cose-bilkent, cytoscape-fcose, d3, d3-sankey,
+dagre-d3-es, dayjs, dompurify (Apache-2.0 OR MPL-2.0), elkjs (EPL-2.0), es-toolkit,
+katex, khroma, marked, roughjs, stylis, ts-dedent.
+
+--------------------------------------------------------------------------------
+Mermaid
+
+The MIT License (MIT)
+
+Copyright (c) 2014 - 2022 Knut Sveidqvist
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

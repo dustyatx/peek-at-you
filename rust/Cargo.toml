@@ -1,0 +1,30 @@
+[package]
+name = "preview_core"
+version = "0.1.0"
+edition = "2024"
+description = "Renders Parquet, JSON, YAML, Markdown and Mermaid files as self-contained HTML preview pages (core of the macOS Quick Look extension)."
+publish = false
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[[bin]]
+name = "previewhtml"
+path = "src/bin/previewhtml.rs"
+
+[dependencies]
+ammonia = "4.2.5"
+arrow-array = { version = "60.1.0", features = ["chrono-tz"] }
+arrow-cast = "60.1.0"
+arrow-schema = "60.1.0"
+parquet = { version = "60.1.0", default-features = false, features = ["arrow", "snap", "zstd", "lz4", "flate2", "flate2-zlib-rs", "brotli"] }
+pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+yaml-rust2 = "0.13.2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "unwind"
+strip = "debuginfo"

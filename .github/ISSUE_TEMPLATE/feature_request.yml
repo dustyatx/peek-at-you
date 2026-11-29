@@ -1,0 +1,14 @@
+name: Feature request
+description: A new file format or a change to an existing preview
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why? What do you use it for?

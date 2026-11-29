@@ -1,0 +1,364 @@
+//! Renders data files as self-contained HTML preview pages for the macOS
+//! Quick Look extension:
+//!
+//! * Parquet: summary, first rows as a table, schema, key/value metadata.
+//! * JSON / YAML: foldable tree (expand/collapse all) and a text view with Copy.
+//!
+//! The extension shows the page in a WKWebView. "Copy" posts the text to the
+//! `copy` message handler (Swift puts it on the pasteboard); in a normal
+//! browser it falls back to `navigator.clipboard`.
+
+use std::ffi::{CStr, CString, c_char};
+use std::path::Path;
+
+pub mod markdown_view;
+pub mod parquet_view;
+pub mod tree_view;
+
+pub use parquet_view::Options as ParquetOptions;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    Parquet,
+    Json,
+    Yaml,
+    Markdown,
+    Mermaid,
+}
+
+/// Picks the format from the extension, falling back to sniffing the content.
+pub fn detect(path: &Path) -> Kind {
+    let ext = path
+        .extension()
+        .map(|e| e.to_string_lossy().to_ascii_lowercase())
+        .unwrap_or_default();
+    match ext.as_str() {
+        "parquet" | "parq" | "pq" => return Kind::Parquet,
+        "json" | "geojson" | "jsonc" => return Kind::Json,
+        "yaml" | "yml" => return Kind::Yaml,
+        "md" | "markdown" | "mdown" | "mkd" | "mkdn" => return Kind::Markdown,
+        "mmd" | "mermaid" => return Kind::Mermaid,
+        _ => {}
+    }
+    let mut head = [0u8; 64];
+    let n = std::fs::File::open(path)
+        .and_then(|mut f| std::io::Read::read(&mut f, &mut head))
+        .unwrap_or(0);
+    let head = &head[..n];
+    if head.starts_with(b"PAR1") {
+        return Kind::Parquet;
+    }
+    match head.iter().find(|b| !b.is_ascii_whitespace()) {
+        Some(b'{') | Some(b'[') => Kind::Json,
+        _ => Kind::Yaml,
+    }
+}
+
+/// Stack for the render thread. Parsers recurse on nested input, and the
+/// extension calls in from a GCD thread with only 512 KB of stack. This is
+/// address space reserved up front; pages are only touched as needed.
+const RENDER_STACK: usize = 64 * 1024 * 1024;
+
+/// Render any supported file. Never fails: errors are shown inside the page.
+/// Runs on its own thread with a large stack (see `RENDER_STACK`).
+pub fn render_file(path: &Path) -> String {
+    let owned = path.to_path_buf();
+    match std::thread::Builder::new()
+        .name("preview_core render".into())
+        .stack_size(RENDER_STACK)
+        .spawn(move || render_file_inline(&owned))
+    {
+        Ok(handle) => handle.join().unwrap_or_else(|_| crashed_page()),
+        Err(_) => render_file_inline(path),
+    }
+}
+
+fn crashed_page() -> String {
+    page(
+        "Preview",
+        "<div class=\"error\">The preview crashed while reading this file.</div>",
+    )
+}
+
+fn render_file_inline(path: &Path) -> String {
+    match detect(path) {
+        Kind::Parquet => parquet_view::render(path, &ParquetOptions::default()),
+        Kind::Json => tree_view::render(path, tree_view::Format::Json),
+        Kind::Yaml => tree_view::render(path, tree_view::Format::Yaml),
+        Kind::Markdown => markdown_view::render(path, markdown_view::Flavor::Markdown),
+        Kind::Mermaid => markdown_view::render(path, markdown_view::Flavor::Mermaid),
+    }
+}
+
+/// Sticky toolbar shared by the tree and document views. Expects the page to
+/// contain `#view` (rendered) and `#text` (source) elements.
+pub(crate) fn toolbar(
+    view_label: &str,
+    text_label: &str,
+    with_expand: bool,
+    view_enabled: bool,
+    meta: &str,
+) -> String {
+    let dis = if view_enabled { "" } else { " disabled" };
+    let expand = if with_expand {
+        format!(
+            "<button id=\"expand\"{dis}>Expand all</button><button id=\"collapse\"{dis}>Collapse all</button>"
+        )
+    } else {
+        String::new()
+    };
+    format!(
+        "<div class=\"toolbar\">{expand}\
+         <span class=\"seg\"><button id=\"mode-view\" class=\"on\"{dis}>{}</button><button id=\"mode-text\">{}</button></span>\
+         <button id=\"copy\">Copy</button><span class=\"meta\">{}</span></div>",
+        esc(view_label),
+        esc(text_label),
+        esc(meta)
+    )
+}
+
+// ---------- shared helpers ----------
+
+pub(crate) fn truncate(s: &str, max_chars: usize) -> (&str, bool) {
+    match s.char_indices().nth(max_chars) {
+        Some((idx, _)) => (&s[..idx], true),
+        None => (s, false),
+    }
+}
+
+pub(crate) fn esc(s: &str) -> String {
+    let mut o = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '&' => o.push_str("&amp;"),
+            '<' => o.push_str("&lt;"),
+            '>' => o.push_str("&gt;"),
+            '"' => o.push_str("&quot;"),
+            '\'' => o.push_str("&#39;"),
+            '\0' => {}
+            c => o.push(c),
+        }
+    }
+    o
+}
+
+pub(crate) fn num(n: u64) -> String {
+    let s = n.to_string();
+    let mut o = String::with_capacity(s.len() + s.len() / 3);
+    for (i, ch) in s.chars().enumerate() {
+        if i > 0 && (s.len() - i).is_multiple_of(3) {
+            o.push(',');
+        }
+        o.push(ch);
+    }
+    o
+}
+
+pub(crate) fn bytes(n: u64) -> String {
+    const UNITS: [&str; 5] = ["B", "KB", "MB", "GB", "TB"];
+    let mut v = n as f64;
+    let mut u = 0;
+    while v >= 1024.0 && u < UNITS.len() - 1 {
+        v /= 1024.0;
+        u += 1;
+    }
+    if u == 0 {
+        format!("{n} B")
+    } else {
+        format!("{v:.1} {}", UNITS[u])
+    }
+}
+
+pub(crate) fn page(title: &str, body: &str) -> String {
+    format!(
+        r#"<!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><title>{t}</title><style>{css}</style></head>
+<body data-mode="view"><h1>{t}</h1>{body}<script>{js}</script></body></html>"#,
+        t = esc(title),
+        css = CSS,
+        body = body,
+        js = JS
+    )
+}
+
+const CSS: &str = r#"
+:root{--bg:#fff;--fg:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--head:#f5f5f7;--stripe:#fafafc;--accent:#0a66d8;--err:#c4281c;--errbg:#fdecea;
+  --key:#8a2be2;--str:#1a7f37;--num:#0a66d8;--bool:#b35900;--btn:#fff;--btnon:#e8f0fe}
+@media (prefers-color-scheme: dark){:root{--bg:#1e1e1e;--fg:#f2f2f7;--muted:#98989d;--line:#3a3a3c;--head:#2c2c2e;--stripe:#232325;--accent:#4a9eff;--err:#ff6b5e;--errbg:#3a1f1d;
+  --key:#c792ea;--str:#8fd18f;--num:#79b8ff;--bool:#ffab70;--btn:#2c2c2e;--btnon:#1f3a5f}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:13px -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+body{padding:16px 18px 24px}
+h1{font-size:17px;font-weight:600;margin:0 0 12px;word-break:break-all}
+h2{font-size:14px;font-weight:600;margin:20px 0 8px;display:inline-block}
+.sub{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+summary{cursor:pointer}
+summary h2{margin:20px 0 8px}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stat{background:var(--head);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:90px}
+.stat .label{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.stat .value{font-size:13px;font-weight:500;margin-top:2px;font-variant-numeric:tabular-nums}
+.scroll{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:separate;border-spacing:0;font-size:12px}
+th,td{padding:4px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:top}
+th{position:sticky;top:0;background:var(--head);font-weight:600;z-index:1}
+table.data td{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;max-width:420px;overflow:hidden;text-overflow:ellipsis}
+tbody tr:nth-child(even) td{background:var(--stripe)}
+.cname{font-weight:600}
+.ctype{font-weight:400;color:var(--muted);font-size:10px;font-family:ui-monospace,Menlo,monospace}
+.rownum{color:var(--muted);text-align:right;position:sticky;left:0;background:var(--head)}
+th.rownum{z-index:2}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.null{color:var(--muted);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.wrap{white-space:pre-wrap;word-break:break-all;max-width:700px}
+.error{color:var(--err);background:var(--errbg);border-radius:8px;padding:10px 12px;margin:12px 0}
+.note{color:var(--muted);margin:8px 0}
+.empty{color:var(--muted);padding:12px 0}
+
+/* toolbar */
+.toolbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0 10px;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:10px}
+.toolbar button{font:inherit;font-size:12px;color:var(--fg);background:var(--btn);border:1px solid var(--line);border-radius:6px;padding:3px 10px;cursor:pointer}
+.toolbar button:hover:not(:disabled){border-color:var(--accent)}
+.toolbar button:disabled{opacity:.4;cursor:default}
+.toolbar .seg{display:inline-flex}
+.toolbar .seg button{border-radius:0}
+.toolbar .seg button:first-child{border-radius:6px 0 0 6px}
+.toolbar .seg button:last-child{border-radius:0 6px 6px 0;border-left:none}
+.toolbar .seg button.on{background:var(--btnon);border-color:var(--accent);color:var(--accent)}
+.toolbar .meta{color:var(--muted);font-size:12px;margin-left:auto}
+.toolbar button.done{color:var(--str);border-color:var(--str)}
+
+/* tree */
+.tree{font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+.tree details>summary{list-style:none;padding-left:14px;position:relative;border-radius:4px}
+.tree details>summary::-webkit-details-marker{display:none}
+.tree details>summary::before{content:"";position:absolute;left:2px;top:.5em;border:4px solid transparent;border-left:5px solid var(--muted);border-right:0;transition:transform .1s}
+.tree details[open]>summary::before{transform:rotate(90deg);transform-origin:2px 4px}
+.tree details>summary:hover{background:var(--head)}
+.tree details[open]>summary>.ell{display:none}
+.tree .ch{margin-left:5px;padding-left:12px;border-left:1px solid var(--line)}
+.tree .l{padding-left:14px;white-space:pre-wrap;word-break:break-word}
+.tree .end{padding-left:14px}
+.tree .k{color:var(--key)}
+.tree .i{color:var(--muted)}
+.tree .lbl{color:var(--muted);font-weight:600}
+.tree .p{color:var(--muted)}
+.tree .c{color:var(--muted);font-size:11px;margin-left:8px;font-family:-apple-system,sans-serif}
+.tree details[open]>summary>.c{opacity:.6}
+.tree .str{color:var(--str)}
+.tree .num{color:var(--num);text-align:left}
+.tree .bool{color:var(--bool)}
+.tree .more{color:var(--muted);font-style:italic}
+pre.text{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;white-space:pre;overflow:auto;padding:10px 12px;background:var(--head);border:1px solid var(--line);border-radius:8px;user-select:text;-webkit-user-select:text}
+[hidden]{display:none!important}
+
+/* markdown */
+.md{max-width:880px;font-size:14px;line-height:1.6}
+.md h1,.md h2{border-bottom:1px solid var(--line);padding-bottom:.25em;display:block}
+.md h1{font-size:1.8em;margin:.8em 0 .5em}.md h2{font-size:1.4em;margin:1.2em 0 .5em}.md h3{font-size:1.15em;margin:1.1em 0 .4em}
+.md a{color:var(--accent)}
+.md code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--head);padding:.15em .35em;border-radius:4px}
+.md pre{background:var(--head);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow:auto}
+.md pre code{background:none;padding:0}
+.md blockquote{margin:0;padding:0 1em;color:var(--muted);border-left:3px solid var(--line)}
+.md table{border:1px solid var(--line);border-radius:6px;margin:.8em 0}
+.md th{position:static}
+.md td,.md th{white-space:normal}
+.md img{max-width:100%}
+.md hr{border:none;border-top:1px solid var(--line);margin:1.5em 0}
+.md ul.contains-task-list,.md li:has(>input[type=checkbox]){list-style:none}
+.md pre.frontmatter{font-size:12px;color:var(--muted)}
+/* mermaid */
+.diagram{margin:1em 0;text-align:center;overflow:auto}
+pre.mermaid{background:transparent;border:none;display:block;text-align:left;margin:0;padding:0}
+pre.mermaid[data-processed]{text-align:center}
+pre.mermaid:not([data-processed]),pre.mermaid.failed{font:12px ui-monospace,Menlo,monospace;background:var(--head);border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre}
+pre.mermaid svg{max-width:100%;height:auto;margin:0 auto;display:block}
+"#;
+
+const JS: &str = r#"
+(function(){
+  function $(id){return document.getElementById(id)}
+  var view=$('view'), text=$('text');
+  // Mermaid diagrams (mermaid.js is injected by the extension).
+  if(window.mermaid && document.querySelector('pre.mermaid')){
+    try{
+      var dark=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;
+      mermaid.initialize({startOnLoad:false,theme:dark?'dark':'default',securityLevel:'strict'});
+      mermaid.run({querySelector:'pre.mermaid',suppressErrors:false}).catch(function(e){
+        document.querySelectorAll('pre.mermaid:not([data-processed])').forEach(function(p){p.classList.add('failed')});
+        var d=document.createElement('div');d.className='error';d.textContent='Mermaid: '+(e&&e.message||e);
+        (view||document.body).insertBefore(d,(view||document.body).firstChild);
+      });
+    }catch(e){}
+  }
+  if(!text) return;
+  function setAll(open){ if(!view) return;
+    view.querySelectorAll('details').forEach(function(d){d.open=open});
+    if(!open) view.querySelectorAll('details.root').forEach(function(d){d.open=true});
+  }
+  function setMode(m){
+    document.body.dataset.mode=m;
+    if(view) view.hidden = m!=='view';
+    text.hidden = m!=='text';
+    $('mode-view').classList.toggle('on', m==='view');
+    $('mode-text').classList.toggle('on', m==='text');
+    if($('expand')) $('expand').disabled = $('collapse').disabled = (m!=='view') || $('mode-view').disabled;
+  }
+  if($('expand')){ $('expand').onclick=function(){setAll(true)}; $('collapse').onclick=function(){setAll(false)}; }
+  $('mode-view').onclick=function(){setMode('view')};
+  $('mode-text').onclick=function(){setMode('text')};
+  $('copy').onclick=function(){
+    var s=text.textContent, b=$('copy');
+    function ok(){b.textContent='Copied';b.classList.add('done');setTimeout(function(){b.textContent='Copy';b.classList.remove('done')},1200)}
+    try{ if(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.copy){webkit.messageHandlers.copy.postMessage(s);ok();return} }catch(e){}
+    if(navigator.clipboard){navigator.clipboard.writeText(s).then(ok,function(){})}
+  };
+  // Option-click a node to open/close it and everything inside it.
+  if(view) view.addEventListener('click',function(e){
+    var sum=e.target.closest('summary'); if(!sum||!e.altKey) return;
+    e.preventDefault(); var d=sum.parentElement, open=!d.open; d.open=open;
+    d.querySelectorAll('details').forEach(function(x){x.open=open});
+  });
+  // Cmd/Ctrl+A in text mode selects only the text.
+  document.addEventListener('keydown',function(e){
+    if((e.metaKey||e.ctrlKey)&&e.key==='a'&&!text.hidden){e.preventDefault();var r=document.createRange();r.selectNodeContents(text);var s=getSelection();s.removeAllRanges();s.addRange(r)}
+  });
+  setMode(document.body.dataset.mode||'view');
+})();
+"#;
+
+// ---------- C ABI for the Swift extension ----------
+
+/// Returns a heap-allocated UTF-8 HTML page for the file; free it with
+/// `fp_free_string`.
+///
+/// # Safety
+/// `path` must be a valid NUL-terminated string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fp_render_html(path: *const c_char) -> *mut c_char {
+    let html = std::panic::catch_unwind(|| {
+        if path.is_null() {
+            return page("Preview", "<div class=\"error\">No file path given.</div>");
+        }
+        let p = unsafe { CStr::from_ptr(path) }
+            .to_string_lossy()
+            .into_owned();
+        render_file(Path::new(&p))
+    })
+    .unwrap_or_else(|_| crashed_page());
+    CString::new(html.replace('\0', ""))
+        .unwrap_or_default()
+        .into_raw()
+}
+
+/// Frees a string returned by `fp_render_html`.
+///
+/// # Safety
+/// `s` must come from `fp_render_html` and not be freed twice.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fp_free_string(s: *mut c_char) {
+    if !s.is_null() {
+        drop(unsafe { CString::from_raw(s) });
+    }
+}

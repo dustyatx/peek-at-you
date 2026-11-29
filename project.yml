@@ -1,0 +1,71 @@
+# XcodeGen spec — `xcodegen generate` creates FinderPreview.xcodeproj.
+# build.sh does this for you.
+name: FinderPreview
+options:
+  bundleIdPrefix: local.finderpreview
+  deploymentTarget:
+    macOS: "12.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MACOSX_DEPLOYMENT_TARGET: "12.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    GENERATE_INFOPLIST_FILE: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    ENABLE_HARDENED_RUNTIME: YES
+    DEAD_CODE_STRIPPING: YES
+    # Local ad-hoc signing by default; build.sh switches to your team if TEAM_ID is set.
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+
+targets:
+  FinderPreview:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+        excludes: ["Info.plist", "*.entitlements"]
+      - path: licenses/THIRD_PARTY_RUST.txt
+        buildPhase: resources
+      - path: licenses/THIRD_PARTY_JS.txt
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: "Finder Preview"
+        PRODUCT_BUNDLE_IDENTIFIER: local.finderpreview.app
+        INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/FinderPreview.entitlements
+    dependencies:
+      - target: FinderPreviewExtension
+        embed: true
+        codeSign: true
+
+  FinderPreviewExtension:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: PreviewExtension
+        excludes: ["Info.plist", "*.entitlements"]
+      - path: vendor/mermaid.min.js
+        buildPhase: resources
+    preBuildScripts:
+      - name: Build Rust core
+        script: '"$PROJECT_DIR/scripts/build_rust.sh"'
+        basedOnDependencyAnalysis: false
+    settings:
+      base:
+        PRODUCT_NAME: FinderPreviewExtension
+        PRODUCT_BUNDLE_IDENTIFIER: local.finderpreview.app.preview
+        INFOPLIST_FILE: PreviewExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: PreviewExtension/PreviewExtension.entitlements
+        SWIFT_OBJC_BRIDGING_HEADER: PreviewExtension/PreviewCore.h
+        LIBRARY_SEARCH_PATHS: ["$(PROJECT_DIR)/rust/target/universal"]
+        OTHER_LDFLAGS: ["-lpreview_core"]
+        SKIP_INSTALL: YES
+    dependencies:
+      - sdk: Quartz.framework
+      - sdk: WebKit.framework
