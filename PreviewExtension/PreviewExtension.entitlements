@@ -9,5 +9,8 @@
 	<!-- WKWebView's content process needs this inside a sandboxed extension, even for local HTML. -->
 	<key>com.apple.security.network.client</key>
 	<true/>
+	<!-- Preview settings written by the host app (window width, text size). -->
+	<key>com.apple.security.temporary-exception.shared-preference.read-only</key>
+	<array><string>local.finderpreview.shared</string></array>
 </dict>
 </plist>

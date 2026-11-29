@@ -45,17 +45,30 @@ final class PreviewViewController: NSViewController, QLPreviewingController, WKN
         let mayHaveDiagrams = ["md", "markdown", "mdown", "mkd", "mkdn", "mmd", "mermaid", "ipynb"].contains(ext)
         // Documents (Markdown, notebooks, source code) read top to bottom: open them
         // in a tall window. The page centres them in a column of limited width.
-        if Self.isDocument(url) {
-            preferredContentSize = Self.documentSize(screen: view.window?.screen)
-        }
+        let settings = PreviewSettings.load()
+        let isDocument = Self.isDocument(url)
+        let screen = view.window?.screen ?? NSScreen.main
+        preferredContentSize = isDocument
+            ? Self.documentSize(width: settings.documentWidth, screen: screen)
+            : NSSize(width: 960 * settings.textScale, height: 680 * settings.textScale)
+        webView.pageZoom = settings.textScale
 
         DispatchQueue.global(qos: .userInitiated).async {
-            let html: String
+            var html: String
             if let cString = fp_render_html(path) {
                 html = String(cString: cString)
                 fp_free_string(cString)
             } else {
                 html = "<p>Preview failed.</p>"
+            }
+            if isDocument {
+                // The centred column is as wide as the window (in CSS pixels, after zoom),
+                // and stays that wide when the window is made bigger.
+                let column = Int(settings.documentWidth / settings.textScale)
+                html = html.replacingOccurrences(
+                    of: "</head>",
+                    with: "<style>body.doc{max-width:\(column)px}</style></head>",
+                    options: [], range: html.range(of: "</head>"))
             }
             DispatchQueue.main.async {
                 if mayHaveDiagrams, !self.mermaidInjected, let script = Self.mermaidScript {
@@ -78,12 +91,12 @@ final class PreviewViewController: NSViewController, QLPreviewingController, WKN
         return type?.conforms(to: .sourceCode) ?? false
     }
 
-    /// Nearly the full height of the screen; about the width of a page.
-    private static func documentSize(screen: NSScreen?) -> NSSize {
-        guard let visible = (screen ?? NSScreen.main)?.visibleFrame.size else {
-            return NSSize(width: 1000, height: 900)
+    /// Nearly the full height of the screen; the width the settings ask for.
+    private static func documentSize(width: CGFloat, screen: NSScreen?) -> NSSize {
+        guard let visible = screen?.visibleFrame.size else {
+            return NSSize(width: width, height: 900)
         }
-        return NSSize(width: min(1000, visible.width * 0.9),
+        return NSSize(width: min(width, (visible.width * 0.95).rounded()),
                       height: max(680, (visible.height * 0.9).rounded()))
     }
 
@@ -129,6 +142,26 @@ final class PreviewViewController: NSViewController, QLPreviewingController, WKN
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(text, forType: .string)
+    }
+}
+
+/// Settings chosen in the host app (Small / Medium / Large / XL presets),
+/// read from the shared preferences domain on every preview.
+struct PreviewSettings {
+    var documentWidth: CGFloat
+    var textScale: CGFloat
+
+    static let suite = "local.finderpreview.shared"
+    static let widths: [String: CGFloat] = ["small": 900, "medium": 1000, "large": 1200, "xl": 1440]
+    static let textScales: [String: CGFloat] = ["small": 0.9, "medium": 1.0, "large": 1.15, "xl": 1.3]
+    static let defaultPreset = "large"
+
+    static func load() -> PreviewSettings {
+        let defaults = UserDefaults(suiteName: suite)
+        func preset(_ key: String) -> String { defaults?.string(forKey: key) ?? defaultPreset }
+        return PreviewSettings(
+            documentWidth: widths[preset("documentWindowWidth")] ?? widths[defaultPreset]!,
+            textScale: textScales[preset("textSize")] ?? textScales[defaultPreset]!)
     }
 }
 

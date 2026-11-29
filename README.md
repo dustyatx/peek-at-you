@@ -14,7 +14,13 @@ A macOS Quick Look extension: select a file in Finder, press **Space**.
 
 Markdown code blocks (in `.md` files and notebooks) are highlighted too.
 
-Documents (Markdown, notebooks and source code) open in a tall window, about 90% of the screen height and up to 1,000 points wide, with the content in a centred column. Parquet, JSON and YAML keep the wider default window.
+Documents (Markdown, notebooks and source code) open in a tall window, about 90% of the screen height, with the content in a centred column. Parquet, JSON and YAML keep a wider, shorter window.
+
+**Settings.** Open the Finder Preview app (or its Settings, ⌘,) to pick:
+- **Document width**: Small 900 · Medium 1,000 · Large 1,200 · XL 1,440 points (default Large).
+- **Text size**: Small 90% · Medium 100% · Large 115% · XL 130%, for every preview (default Large).
+
+They apply the next time you press Space. The app stores them in the `local.finderpreview.shared` preferences domain, which the sandboxed extension may read (see the two `.entitlements` files). From a terminal: `defaults write local.finderpreview.shared textSize xl` (values `small`, `medium`, `large`, `xl`; keys `textSize`, `documentWindowWidth`).
 
 **One theme.** Every preview is styled by one shared stylesheet (`CSS` in `rust/src/lib.rs`): a set of colour variables for light and dark mode that follows the system appearance. Syntax highlighting only tags tokens with classes (`hl-keyword`, `hl-string`, …); those classes use the same variables, so code, JSON trees and tables share one palette. Change a colour there and it changes everywhere.
 
