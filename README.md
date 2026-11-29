@@ -1,4 +1,8 @@
-# Finder Preview
+<p align="center"><img src="assets/mascot.png" alt="PeekAtYou mascot: a meerkat in a miner's helmet, goggles and a lab coat" width="220"></p>
+
+<h1 align="center">PeekAtYou</h1>
+
+The app is still named Finder Preview in Finder and Quick Look.
 
 A macOS Quick Look extension: select a file in Finder, press **Space**.
 
