@@ -10,6 +10,9 @@ A macOS Quick Look extension: select a file in Finder, press **Space**.
 | JSON | `.json` | Foldable tree · **Expand all / Collapse all** · **Tree / Text** toggle · **Copy**. Minified JSON is pretty-printed in Text view |
 | YAML | `.yaml` `.yml` | Same as JSON; multi-document files show one tree per document |
 | JSON with comments | `.jsonc` `.json5` | Same as JSON; trailing commas allowed |
+| TSV | `.tsv` `.tab` | Same table as Parquet: column types, first 500 rows, then **Start / End / jump slider** and scroll to load more. Only the part you look at is read, so file size barely matters (a 148 MB, 3M-row file opens in about 0.3 s). |
+| JSON Lines | `.jsonl` `.ndjson` | Same table and paging; keys become columns, nested values shown as JSON |
+| SQLite | `.sqlite` `.sqlite3` `.db` `.db3` | Tables and views with row counts, a table picker with paging, and the schema (highlighted SQL). Opened read-only, nothing is written next to the file. |
 | Markdown | `.md` `.markdown` … | GitHub-flavoured (tables, task lists, footnotes, front matter) · **Rendered / Source** toggle · **Copy** |
 | Mermaid | `.mmd` `.mermaid` | Rendered diagram, with or without ```` ```mermaid ```` fences |
 | Jupyter notebook | `.ipynb` | Markdown cells rendered, code cells highlighted in the kernel's language, saved outputs (text, errors, plots, pandas tables, Markdown) · **Notebook / Code** toggle (Code is the notebook as one script) · **Copy** |
@@ -26,6 +29,8 @@ Documents (Markdown, notebooks and source code) open in a tall window, about 90%
 The sliders button at the right end of every preview's header opens the app. Settings apply the next time you press Space. The app stores them in the `local.peekatyou.shared` preferences domain, which the sandboxed extension may read (see the two `.entitlements` files). From a terminal: `defaults write local.peekatyou.shared textSize xl` (values `small`, `medium`, `large`, `xl`; keys `textSize`, `documentWindowWidth`).
 
 **One theme.** Every preview is styled by one shared stylesheet (`CSS` in `rust/src/lib.rs`): a set of colour variables for light and dark mode that follows the system appearance. Syntax highlighting only tags tokens with classes (`hl-keyword`, `hl-string`, …); those classes use the same variables, so code, JSON trees and tables share one palette. Change a colour there and it changes everywhere.
+
+`.csv` files: macOS always uses its own CSV previewer, so Quick Look doesn't send CSV files to this extension (the core reads CSV too, with `previewhtml`).
 
 `.ts` files: macOS types `.ts` as MPEG-2 video (`public.mpeg-2-transport-stream`) and always uses its own video previewer for it. Claiming that type, or declaring our own `.ts` type, doesn't change this (tested on macOS 14), so TypeScript `.ts` files get the system preview. `.tsx` and the other extensions listed work. The core itself handles `.ts` correctly (TypeScript, or a short info card for real video), so `previewhtml` works on them.
 
@@ -101,6 +106,8 @@ Raw HTML in Markdown and HTML outputs in notebooks are sanitised (no `<script>`,
 | Markdown lists/quotes nesting | 64 levels, deeper levels are flattened |
 | Source code | first 4 MB shown, first 1 MB highlighted; files with lines over 5,000 characters (minified) are shown plain |
 | Syntax highlighting time | 1.5 s per preview, then the rest is shown plain |
+| TSV / JSON Lines | 500 rows per page, 200 columns; each page reads at most 4 MB at the position you jump to. Row numbers after a jump are estimates (≈) |
+| SQLite | 500 rows per page; row counts are skipped (…) if counting takes longer than 0.8 s |
 | Notebooks | 96 MB, 2,000 cells, 20,000 characters per text output, 48 MB of images |
 
 The constants live at the top of the Rust modules.

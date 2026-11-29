@@ -7,6 +7,14 @@ use std::path::Path;
 
 fn main() {
     let mut args: Vec<String> = std::env::args().skip(1).collect();
+    // previewhtml --rows <file> '<request json>': answer a table paging request.
+    if args.first().map(String::as_str) == Some("--rows") && args.len() == 3 {
+        print!(
+            "{}",
+            preview_core::rows_view::rows_request(Path::new(&args[1]), &args[2])
+        );
+        return;
+    }
     let mut mermaid_src = None;
     if let Some(i) = args.iter().position(|a| a == "--mermaid-src") {
         if i + 1 < args.len() {

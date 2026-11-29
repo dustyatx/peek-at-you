@@ -8,11 +8,13 @@ import WebKit
 /// The Rust core renders the file to an HTML page; it is shown in a WKWebView
 /// so the page's controls work (expand/collapse all, tree/text toggle, copy,
 /// Mermaid rendering).
-final class PreviewViewController: NSViewController, QLPreviewingController, WKNavigationDelegate, WKScriptMessageHandler {
+final class PreviewViewController: NSViewController, QLPreviewingController, WKNavigationDelegate, WKScriptMessageHandler, WKScriptMessageHandlerWithReply {
 
     private var webView: WKWebView!
     private var pendingHandler: ((Error?) -> Void)?
     private var mermaidInjected = false
+    /// The file being shown, for the table pages' paging requests.
+    private var currentPath: String?
 
     /// Bundled mermaid.js, loaded once per extension process.
     private static let mermaidScript: WKUserScript? = {
@@ -27,6 +29,7 @@ final class PreviewViewController: NSViewController, QLPreviewingController, WKN
         let contentController = WKUserContentController()
         contentController.add(WeakScriptHandler(self), name: "copy")
         contentController.add(WeakScriptHandler(self), name: "settings")
+        contentController.addScriptMessageHandler(WeakReplyHandler(self), contentWorld: .page, name: "rows")
 
         let config = WKWebViewConfiguration()
         config.userContentController = contentController
@@ -41,6 +44,7 @@ final class PreviewViewController: NSViewController, QLPreviewingController, WKN
 
     func preparePreviewOfFile(at url: URL, completionHandler handler: @escaping (Error?) -> Void) {
         let path = url.path
+        currentPath = path
         // Only inject the (large) Mermaid library for documents that may contain diagrams.
         let ext = url.pathExtension.lowercased()
         let mayHaveDiagrams = ["md", "markdown", "mdown", "mkd", "mkdn", "mmd", "mermaid", "ipynb"].contains(ext)
@@ -161,6 +165,37 @@ final class PreviewViewController: NSViewController, QLPreviewingController, WKN
             .deletingLastPathComponent() // PeekAtYou.app
         guard app.pathExtension == "app" else { return }
         NSWorkspace.shared.open(app)
+    }
+}
+
+extension PreviewViewController {
+    /// Table pages (TSV, JSON Lines, SQLite) ask for more rows here; the Rust
+    /// core reads just that part of the file.
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        guard message.name == "rows", let request = message.body as? String, let path = currentPath else {
+            replyHandler(nil, "no file")
+            return
+        }
+        DispatchQueue.global(qos: .userInitiated).async {
+            var reply = "{\"error\":\"failed\"}"
+            if let cString = fp_rows(path, request) {
+                reply = String(cString: cString)
+                fp_free_string(cString)
+            }
+            DispatchQueue.main.async { replyHandler(reply, nil) }
+        }
+    }
+}
+
+/// Avoids the retain cycle for reply handlers too.
+private final class WeakReplyHandler: NSObject, WKScriptMessageHandlerWithReply {
+    weak var target: WKScriptMessageHandlerWithReply?
+    init(_ target: WKScriptMessageHandlerWithReply) { self.target = target }
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        guard let target else { replyHandler(nil, "gone"); return }
+        target.userContentController(controller, didReceive: message, replyHandler: replyHandler)
     }
 }
 

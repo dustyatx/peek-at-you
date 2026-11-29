@@ -238,3 +238,27 @@ fn many_comments() {
     }
     render_bytes("comments.yaml", s.as_bytes());
 }
+
+#[test]
+fn rows_binary_and_long_lines() {
+    let junk: Vec<u8> = (0..200_000u32).map(|i| (i * 7919 % 251) as u8).collect();
+    render_bytes("junk.tsv", &junk);
+    render_bytes("junk.jsonl", &junk);
+    render_bytes(
+        "long.jsonl",
+        format!("{{\"a\": \"{}\"}}\n", "x".repeat(10_000_000)).as_bytes(),
+    );
+    render_bytes(
+        "long.tsv",
+        format!("a\tb\n{}\t1\n", "y".repeat(10_000_000)).as_bytes(),
+    );
+    render_bytes("wide.tsv", vec!["c"; 50_000].join("\t").as_bytes());
+}
+
+#[test]
+fn sqlite_corrupt() {
+    let mut db = b"SQLite format 3\0".to_vec();
+    db.extend((0..8192u32).map(|i| (i * 31 % 256) as u8));
+    render_bytes("corrupt.sqlite", &db);
+    render_bytes("short.db", b"SQLite format 3\0");
+}

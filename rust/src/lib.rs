@@ -23,6 +23,8 @@ pub mod comments;
 pub mod markdown_view;
 pub mod notebook_view;
 pub mod parquet_view;
+pub mod rows_view;
+pub mod sqlite_view;
 pub mod tree_view;
 
 pub use parquet_view::Options as ParquetOptions;
@@ -36,6 +38,10 @@ pub enum Kind {
     Mermaid,
     Notebook,
     Code,
+    Tsv,
+    Csv,
+    Jsonl,
+    Sqlite,
     /// A real MPEG-2 transport stream video that shares `.ts` with TypeScript.
     Video,
 }
@@ -53,6 +59,10 @@ pub fn detect(path: &Path) -> Kind {
         "md" | "markdown" | "mdown" | "mkd" | "mkdn" => return Kind::Markdown,
         "mmd" | "mermaid" => return Kind::Mermaid,
         "ipynb" => return Kind::Notebook,
+        "tsv" | "tab" => return Kind::Tsv,
+        "csv" => return Kind::Csv,
+        "jsonl" | "ndjson" => return Kind::Jsonl,
+        "sqlite" | "sqlite3" | "db" | "db3" => return Kind::Sqlite,
         "ts" | "m2ts" if is_mpeg_ts(path) => return Kind::Video,
         _ => {}
     }
@@ -66,6 +76,9 @@ pub fn detect(path: &Path) -> Kind {
     let head = &head[..n];
     if head.starts_with(b"PAR1") {
         return Kind::Parquet;
+    }
+    if head.starts_with(b"SQLite format 3\0") {
+        return Kind::Sqlite;
     }
     match head.iter().find(|b| !b.is_ascii_whitespace()) {
         Some(b'{') | Some(b'[') => Kind::Json,
@@ -144,6 +157,10 @@ fn render_file_inline(path: &Path) -> String {
         Kind::Notebook => notebook_view::render(path),
         Kind::Code => code_view::render(path),
         Kind::Video => video_page(path),
+        Kind::Tsv => rows_view::render(path, rows_view::Source::Tsv),
+        Kind::Csv => rows_view::render(path, rows_view::Source::Csv),
+        Kind::Jsonl => rows_view::render(path, rows_view::Source::Jsonl),
+        Kind::Sqlite => sqlite_view::render(path),
     }
 }
 
@@ -316,6 +333,11 @@ th.rownum{z-index:2}
 .error{color:var(--err);background:var(--errbg);border-radius:8px;padding:10px 12px;margin:12px 0}
 .note{color:var(--muted);margin:8px 0}
 .empty{color:var(--muted);padding:12px 0}
+
+/* row paging (TSV, JSON Lines, SQLite) */
+.pager{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:12px;color:var(--muted)}
+.pager button,.pager select{font:inherit;font-size:12px;color:var(--fg);background:var(--btn);border:1px solid var(--line);border-radius:6px;padding:3px 10px;cursor:pointer}
+.pager input[type=range]{flex:1;max-width:420px;accent-color:var(--accent)}
 
 /* toolbar */
 .toolbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:10px}
@@ -505,7 +527,34 @@ pub unsafe extern "C" fn fp_render_html(path: *const c_char) -> *mut c_char {
         .into_raw()
 }
 
-/// Frees a string returned by `fp_render_html`.
+/// Answers a paging request from a table page (TSV/CSV, JSON Lines, SQLite):
+/// `request` is the page's JSON, the result is JSON. Free with `fp_free_string`.
+///
+/// # Safety
+/// `path` and `request` must be valid NUL-terminated strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fp_rows(path: *const c_char, request: *const c_char) -> *mut c_char {
+    if path.is_null() || request.is_null() {
+        return std::ptr::null_mut();
+    }
+    let p = unsafe { CStr::from_ptr(path) }
+        .to_string_lossy()
+        .into_owned();
+    let r = unsafe { CStr::from_ptr(request) }
+        .to_string_lossy()
+        .into_owned();
+    let out = std::thread::Builder::new()
+        .stack_size(RENDER_STACK)
+        .spawn(move || rows_view::rows_request(Path::new(&p), &r))
+        .ok()
+        .and_then(|h| h.join().ok())
+        .unwrap_or_else(|| "{\"error\":\"failed\"}".to_string());
+    CString::new(out.replace('\0', ""))
+        .unwrap_or_default()
+        .into_raw()
+}
+
+/// Frees a string returned by `fp_render_html` or `fp_rows`.
 ///
 /// # Safety
 /// `s` must come from `fp_render_html` and not be freed twice.

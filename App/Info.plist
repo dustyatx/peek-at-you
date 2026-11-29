@@ -104,6 +104,36 @@
 				<array><string>jsonc</string><string>json5</string></array>
 			</dict>
 		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.jsonl</string>
+			<key>UTTypeDescription</key>
+			<string>JSON Lines</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.plain-text</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>jsonl</string></array>
+				<key>public.mime-type</key>
+				<array><string>application/jsonl</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.sqlite</string>
+			<key>UTTypeDescription</key>
+			<string>SQLite database</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.database</string><string>public.data</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>sqlite</string><string>sqlite3</string><string>db</string><string>db3</string></array>
+				<key>public.mime-type</key>
+				<array><string>application/vnd.sqlite3</string><string>application/x-sqlite3</string></array>
+			</dict>
+		</dict>
 		<!-- Notebooks and source code that macOS has no type for (otherwise "dyn.*" types). -->
 		<dict>
 			<key>UTTypeIdentifier</key>

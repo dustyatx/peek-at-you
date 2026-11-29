@@ -32,6 +32,11 @@
 			<array>
 				<string>org.apache.parquet</string>
 				<string>public.json</string>
+				<string>public.comma-separated-values-text</string>
+				<string>public.tab-separated-values-text</string>
+				<string>public.ndjson</string>
+				<string>local.peekatyou.jsonl</string>
+				<string>local.peekatyou.sqlite</string>
 				<string>local.peekatyou.jsonc</string>
 				<string>public.yaml</string>
 				<string>net.daringfireball.markdown</string>
