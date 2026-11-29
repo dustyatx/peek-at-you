@@ -129,6 +129,17 @@ cargo run --release --bin previewhtml -- --mermaid-src mermaid.min.js ../samples
 - **A file shows the old plain-text preview:** another app may have claimed that extension with its own type. Run `mdls -name kMDItemContentType <file>`, then add the reported type to `QLSupportedContentTypes` in `PreviewExtension/Info.plist` and rebuild.
 - **Changes don't show up:** run `qlmanage -r; qlmanage -r cache`, or relaunch Finder (Option-right-click the Finder icon › Relaunch).
 
+## License
+
+PeekAtYou is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md): you may use, change and share it for any noncommercial purpose. Commercial use needs a separate license from the author.
+
 ## Third-party software
 
-PeekAtYou bundles [Mermaid](https://github.com/mermaid-js/mermaid) (MIT) and compiles in Rust crates including Apache Arrow/Parquet, serde_json, yaml-rust2, pulldown-cmark, ammonia and syntect (with grammars from two-face / bat). Their licenses are in [`licenses/`](licenses/) and are shipped inside the app.
+PeekAtYou bundles [Mermaid](https://github.com/mermaid-js/mermaid) (MIT) and compiles in Rust crates including Apache Arrow/Parquet, serde_json, yaml-rust2, pulldown-cmark, ammonia, syntect, csv and rusqlite (SQLite is public domain), with syntax grammars from two-face / bat. These keep their own licenses, all permissive or weak copyleft (MPL-2.0, EPL-2.0, used unmodified). Their license texts and required notices are in [`licenses/`](licenses/) and ship inside the app:
+
+- `THIRD_PARTY_RUST.txt`: every Rust crate's license
+- `THIRD_PARTY_NOTICES.txt`: Apache NOTICE files and where to get MPL/EPL sources
+- `THIRD_PARTY_SYNTAXES.md`: syntax grammar licenses
+- `THIRD_PARTY_JS.txt`: Mermaid and its bundled dependencies
+
+`scripts/gen_notices.sh` regenerates the first three.

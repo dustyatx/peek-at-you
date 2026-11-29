@@ -7,6 +7,20 @@ use std::path::Path;
 
 fn main() {
     let mut args: Vec<String> = std::env::args().skip(1).collect();
+    // previewhtml --acknowledgements: licenses of the bundled syntax grammars
+    // (scripts/gen_notices.sh writes them to licenses/THIRD_PARTY_SYNTAXES.md).
+    if args.first().map(String::as_str) == Some("--acknowledgements") {
+        let mut md = String::from(
+            "# Syntax grammars\n\nPeekAtYou highlights code with syntax definitions bundled by the \
+             [two-face](https://codeberg.org/CosmicHarper/two-face) crate (curated by \
+             [bat](https://github.com/sharkdp/bat)). Their licenses follow.\n\n",
+        );
+        for l in two_face::acknowledgement::listing().for_syntaxes() {
+            l.write_md(&mut md);
+        }
+        print!("{md}");
+        return;
+    }
     // previewhtml --rows <file> '<request json>': answer a table paging request.
     if args.first().map(String::as_str) == Some("--rows") && args.len() == 3 {
         print!(

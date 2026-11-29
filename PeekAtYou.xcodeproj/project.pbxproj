@@ -8,12 +8,15 @@
 
 /* Begin PBXBuildFile section */
 		0DCFE579DC7CEC9398A49E6E /* Quartz.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6E79F0D9359AD376140D871E /* Quartz.framework */; };
+		178519146BFD32CA95487FC3 /* THIRD_PARTY_NOTICES.txt in Resources */ = {isa = PBXBuildFile; fileRef = 8CA251520492B3CB1CBBC746 /* THIRD_PARTY_NOTICES.txt */; };
 		69260F749944B2152CB775EE /* PeekAtYouApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3267FA70C29D99DB82413759 /* PeekAtYouApp.swift */; };
+		703E2B12982F76C141F4A1B1 /* THIRD_PARTY_SYNTAXES.md in Resources */ = {isa = PBXBuildFile; fileRef = D599DB6DB1EF566F935CDC7E /* THIRD_PARTY_SYNTAXES.md */; };
 		7C15301C6737EA846F587750 /* PreviewViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A3DECF1EF52539F7DAE2387 /* PreviewViewController.swift */; };
 		8CE9B078A3F2D744E67531CE /* THIRD_PARTY_RUST.txt in Resources */ = {isa = PBXBuildFile; fileRef = 4F9F3C10783F4D1D302F5A7B /* THIRD_PARTY_RUST.txt */; };
 		B77813A22475D1B5B916C751 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1AB658D14FC8A234D7E65BB2 /* WebKit.framework */; };
 		D246FC83BF8B23410A2F06FE /* PeekAtYouExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1F2F62F163475E577B19E134 /* PeekAtYouExtension.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		E499153E432C57F08ED7A4BA /* mermaid.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 40BDCC0D7EBF475B47E9FBE7 /* mermaid.min.js */; };
+		E7C5E01B1DD6D23B9570525E /* LICENSE.md in Resources */ = {isa = PBXBuildFile; fileRef = 728BDDFC7A3A926A901550A8 /* LICENSE.md */; };
 		FE99984B7E384E4A18C2E3BC /* THIRD_PARTY_JS.txt in Resources */ = {isa = PBXBuildFile; fileRef = DD00A3A51177824280E4CBB5 /* THIRD_PARTY_JS.txt */; };
 /* End PBXBuildFile section */
 
@@ -49,8 +52,11 @@
 		40BDCC0D7EBF475B47E9FBE7 /* mermaid.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = mermaid.min.js; sourceTree = "<group>"; };
 		4F9F3C10783F4D1D302F5A7B /* THIRD_PARTY_RUST.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = THIRD_PARTY_RUST.txt; sourceTree = "<group>"; };
 		6E79F0D9359AD376140D871E /* Quartz.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Quartz.framework; path = System/Library/Frameworks/Quartz.framework; sourceTree = SDKROOT; };
+		728BDDFC7A3A926A901550A8 /* LICENSE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = LICENSE.md; sourceTree = "<group>"; };
+		8CA251520492B3CB1CBBC746 /* THIRD_PARTY_NOTICES.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = THIRD_PARTY_NOTICES.txt; sourceTree = "<group>"; };
 		A1C0C85EF0122FAD5FF77214 /* PeekAtYou.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PeekAtYou.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BEE39F7903240FF2A36A6D9F /* PreviewCore.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PreviewCore.h; sourceTree = "<group>"; };
+		D599DB6DB1EF566F935CDC7E /* THIRD_PARTY_SYNTAXES.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = THIRD_PARTY_SYNTAXES.md; sourceTree = "<group>"; };
 		DD00A3A51177824280E4CBB5 /* THIRD_PARTY_JS.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = THIRD_PARTY_JS.txt; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -79,7 +85,9 @@
 			isa = PBXGroup;
 			children = (
 				DD00A3A51177824280E4CBB5 /* THIRD_PARTY_JS.txt */,
+				8CA251520492B3CB1CBBC746 /* THIRD_PARTY_NOTICES.txt */,
 				4F9F3C10783F4D1D302F5A7B /* THIRD_PARTY_RUST.txt */,
+				D599DB6DB1EF566F935CDC7E /* THIRD_PARTY_SYNTAXES.md */,
 			);
 			path = licenses;
 			sourceTree = "<group>";
@@ -87,6 +95,7 @@
 		7A22A828ED65D876CE1052B8 = {
 			isa = PBXGroup;
 			children = (
+				728BDDFC7A3A926A901550A8 /* LICENSE.md */,
 				FD5171B3BA349FF27823A632 /* App */,
 				43C26BCD1387A6839F57C38B /* licenses */,
 				D6A95C687140D475F82ED434 /* PreviewExtension */,
@@ -218,8 +227,11 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E7C5E01B1DD6D23B9570525E /* LICENSE.md in Resources */,
 				FE99984B7E384E4A18C2E3BC /* THIRD_PARTY_JS.txt in Resources */,
+				178519146BFD32CA95487FC3 /* THIRD_PARTY_NOTICES.txt in Resources */,
 				8CE9B078A3F2D744E67531CE /* THIRD_PARTY_RUST.txt in Resources */,
+				703E2B12982F76C141F4A1B1 /* THIRD_PARTY_SYNTAXES.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

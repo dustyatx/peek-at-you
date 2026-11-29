@@ -33,6 +33,12 @@ targets:
         buildPhase: resources
       - path: licenses/THIRD_PARTY_JS.txt
         buildPhase: resources
+      - path: licenses/THIRD_PARTY_NOTICES.txt
+        buildPhase: resources
+      - path: licenses/THIRD_PARTY_SYNTAXES.md
+        buildPhase: resources
+      - path: LICENSE.md
+        buildPhase: resources
     settings:
       base:
         PRODUCT_NAME: "PeekAtYou"
