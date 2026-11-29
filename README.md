@@ -45,6 +45,33 @@ Mermaid diagrams also render inside Markdown, from:
 
 Diagrams follow light/dark mode. Mermaid is bundled, so previews work offline.
 
+## Install
+
+1. Download `PeekAtYou-<version>-macos-universal.zip` from [Releases](https://github.com/dustyatx/peek-at-you/releases) (Apple silicon and Intel, macOS 12 or later).
+2. Double-click the zip and move **PeekAtYou.app** to your Applications folder.
+3. Open it once. The app is signed but not notarized by Apple, so macOS asks first:
+   - **macOS 15 and later:** open it, click **Done** on the warning, then go to **System Settings › Privacy & Security** and click **Open Anyway** next to PeekAtYou.
+   - **macOS 14 and earlier:** right-click the app, choose **Open**, then click **Open**.
+4. Select a file in Finder and press **Space**. If the old preview still shows, check that PeekAtYou is on under **System Settings › General › Login Items & Extensions › Quick Look**.
+
+### Verify a download
+
+Every release zip is built by [the release workflow](.github/workflows/release.yml) on GitHub's macOS runners, with a signed build provenance attestation. To check that a zip came from this repository and wasn't changed:
+
+```bash
+gh attestation verify PeekAtYou-<version>-macos-universal.zip --repo dustyatx/peek-at-you
+```
+
+Each release also lists the zip's SHA-256 (`.sha256` file).
+
+### Making a release (maintainers)
+
+Tag a version and push the tag; the workflow builds, attests and publishes it:
+
+```bash
+git tag v0.2.0 && git push origin v0.2.0
+```
+
 ## Build & install (on a Mac)
 
 ```bash

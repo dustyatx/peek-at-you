@@ -45,3 +45,8 @@ If you change `project.yml`, run `xcodegen generate` and commit the regenerated 
 If you change Rust dependencies, run `scripts/gen_notices.sh` (needs `cargo install --locked cargo-about --features cli`) and commit `licenses/`. CI checks that too.
 
 Quick Look caches aggressively. After reinstalling, run `qlmanage -r; qlmanage -r cache`, then test with `qlmanage -p samples/<file>` before trying Finder.
+
+## Security checks
+
+CI (`ci.yml`) lints, tests and builds every push and pull request. Once the repository is public, CodeQL (`codeql.yml`), dependency review on pull requests (`dependency-review.yml`) and the OpenSSF Scorecard (`scorecard.yml`) run as well; they skip themselves while it is private. Dependabot (`.github/dependabot.yml`) proposes weekly Cargo and GitHub Actions updates. After merging a Cargo update, run `scripts/gen_notices.sh` and commit `licenses/`. Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
+
