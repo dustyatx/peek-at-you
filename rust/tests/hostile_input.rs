@@ -191,3 +191,28 @@ fn markdown_many_code_blocks() {
     let s = "```python\nx = [1, 2, 3]\n```\n".repeat(20_000);
     render_bytes("blocks.md", s.as_bytes());
 }
+
+#[test]
+fn ts_typescript_vs_video() {
+    let h = render_bytes("app.ts", b"export const x: number = 1;\n");
+    assert!(h.contains("TypeScript"));
+    let mut video = Vec::new();
+    for _ in 0..4 {
+        let mut packet = vec![0u8; 188];
+        packet[0] = 0x47;
+        video.extend(packet);
+    }
+    let h = render_bytes("clip.ts", &video);
+    assert!(h.contains("MPEG-2 transport stream video"));
+    let mut m2ts = Vec::new();
+    for _ in 0..4 {
+        let mut packet = vec![0u8; 192];
+        packet[4] = 0x47;
+        m2ts.extend(packet);
+    }
+    let h = render_bytes("clip.m2ts", &m2ts);
+    assert!(h.contains("MPEG-2 transport stream video"));
+    // A TypeScript file that happens to start with 'G' is still code.
+    let h = render_bytes("g.ts", b"G\n".repeat(400).as_slice());
+    assert!(!h.contains("transport stream"));
+}

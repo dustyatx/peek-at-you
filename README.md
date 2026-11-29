@@ -16,7 +16,7 @@ Markdown code blocks (in `.md` files and notebooks) are highlighted too.
 
 **One theme.** Every preview is styled by one shared stylesheet (`CSS` in `rust/src/lib.rs`): a set of colour variables for light and dark mode that follows the system appearance. Syntax highlighting only tags tokens with classes (`hl-keyword`, `hl-string`, …); those classes use the same variables, so code, JSON trees and tables share one palette. Change a colour there and it changes everywhere.
 
-`.ts` files: macOS assigns `.ts` to MPEG-2 video (`public.mpeg-2-transport-stream`), so Quick Look doesn't send TypeScript `.ts` files to this extension. `.tsx` and every other extension listed work.
+`.ts` files: macOS types `.ts` as MPEG-2 video (`public.mpeg-2-transport-stream`) and always uses its own video previewer for it. Claiming that type, or declaring our own `.ts` type, doesn't change this (tested on macOS 14), so TypeScript `.ts` files get the system preview. `.tsx` and the other extensions listed work. The core itself handles `.ts` correctly (TypeScript, or a short info card for real video), so `previewhtml` works on them.
 
 Option-click a tree node to open or close it and everything inside it.
 

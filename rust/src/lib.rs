@@ -35,6 +35,8 @@ pub enum Kind {
     Mermaid,
     Notebook,
     Code,
+    /// A real MPEG-2 transport stream video that shares `.ts` with TypeScript.
+    Video,
 }
 
 /// Picks the format from the extension, falling back to sniffing the content.
@@ -50,6 +52,7 @@ pub fn detect(path: &Path) -> Kind {
         "md" | "markdown" | "mdown" | "mkd" | "mkdn" => return Kind::Markdown,
         "mmd" | "mermaid" => return Kind::Mermaid,
         "ipynb" => return Kind::Notebook,
+        "ts" | "m2ts" if is_mpeg_ts(path) => return Kind::Video,
         _ => {}
     }
     if code_view::syntax_for_path(path).is_some() {
@@ -69,6 +72,39 @@ pub fn detect(path: &Path) -> Kind {
         // without a grammar, scripts): plain text with line numbers.
         _ => Kind::Code,
     }
+}
+
+/// macOS types every `.ts` file as MPEG-2 video, so the extension claims that
+/// type to preview TypeScript. Real transport streams are told apart by their
+/// 0x47 sync byte repeating every 188 bytes (192 for M2TS/AVCHD) in binary data.
+pub fn is_mpeg_ts(path: &Path) -> bool {
+    let mut head = [0u8; 192 * 3 + 4];
+    let n = std::fs::File::open(path)
+        .and_then(|mut f| std::io::Read::read(&mut f, &mut head))
+        .unwrap_or(0);
+    let head = &head[..n];
+    let synced =
+        |offset: usize, stride: usize| (0..3).all(|i| head.get(offset + i * stride) == Some(&0x47));
+    // Video packets are binary; source text never has control bytes.
+    let binary = head.iter().any(|&b| b < 0x09 || (0x0e..0x20).contains(&b));
+    binary && (synced(0, 188) || synced(4, 192))
+}
+
+fn video_page(path: &Path) -> String {
+    let name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let size = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
+    page(
+        &name,
+        &format!(
+            "<div class=\"stats\"><div class=\"stat\"><div class=\"label\">Type</div><div class=\"value\">MPEG-2 transport stream video</div></div>\
+             <div class=\"stat\"><div class=\"label\">Size</div><div class=\"value\">{}</div></div></div>\
+             <div class=\"note\">Finder Preview handles <code>.ts</code> files as TypeScript. Open this video in QuickTime Player or another video app to play it.</div>",
+            bytes(size)
+        ),
+    )
 }
 
 /// Stack for the render thread. Parsers recurse on nested input, and the
@@ -106,6 +142,7 @@ fn render_file_inline(path: &Path) -> String {
         Kind::Mermaid => markdown_view::render(path, markdown_view::Flavor::Mermaid),
         Kind::Notebook => notebook_view::render(path),
         Kind::Code => code_view::render(path),
+        Kind::Video => video_page(path),
     }
 }
 
