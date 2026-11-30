@@ -158,7 +158,7 @@ cargo run --release --bin previewhtml -- --mermaid-src mermaid.min.js ../samples
 
 ## License
 
-PeekAtYou is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md): you may use, change and share it for any noncommercial purpose. Commercial use needs a separate license from the author.
+PeekAtYou is copyright 2026 Dustin Williams - Design Build Run, and source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md): you may use, change and share it for any noncommercial purpose. Commercial use needs a separate license from the author.
 
 ## Third-party software
 

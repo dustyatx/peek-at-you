@@ -1,4 +1,4 @@
-Required Notice: Copyright 2026 Dustin (https://github.com/dustyatx)
+Required Notice: Copyright 2026 Dustin Williams - Design Build Run (https://github.com/dustyatx)
 
 # PolyForm Noncommercial License 1.0.0
 
