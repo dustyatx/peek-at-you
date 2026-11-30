@@ -140,3 +140,125 @@ fn hostile_markdown_html_is_sanitised() {
     assert!(!body.contains("onerror"));
     assert!(!body.contains("href=\"javascript"));
 }
+
+#[test]
+fn notebook_not_json() {
+    let h = render_bytes("broken.ipynb", b"{\"cells\": [");
+    assert!(h.contains("class=\"error\""));
+}
+
+#[test]
+fn notebook_deep_json() {
+    render_bytes("deep.ipynb", &nested("[", "]", 100_000));
+}
+
+#[test]
+fn notebook_wrong_shapes() {
+    render_bytes(
+        "shapes.ipynb",
+        br#"{"cells":[1,"x",{"cell_type":"code","source":7,"outputs":{"a":1}},{"cell_type":"code","outputs":[{"output_type":"display_data","data":[]}]}],"metadata":[]}"#,
+    );
+}
+
+#[test]
+fn code_minified_line() {
+    let mut s = b"var a=".to_vec();
+    s.extend("1+".repeat(500_000).as_bytes());
+    let h = render_bytes("min.js", &s);
+    assert!(
+        !h.contains("<span class=\"hl-"),
+        "huge lines should not be highlighted"
+    );
+}
+
+#[test]
+fn code_unterminated_everything() {
+    render_bytes(
+        "open.py",
+        "\"\"\"\n(((\n[[[\n'''\n".repeat(20_000).as_bytes(),
+    );
+    render_bytes("open.rs", "/* /* r#\"\n".repeat(50_000).as_bytes());
+}
+
+#[test]
+fn code_binary_with_code_extension() {
+    let h = render_bytes("bin.rs", &[0u8, 159, 146, 150, 0, 1, 2]);
+    assert!(h.contains("binary"));
+}
+
+#[test]
+fn markdown_many_code_blocks() {
+    let s = "```python\nx = [1, 2, 3]\n```\n".repeat(20_000);
+    render_bytes("blocks.md", s.as_bytes());
+}
+
+#[test]
+fn ts_typescript_vs_video() {
+    let h = render_bytes("app.ts", b"export const x: number = 1;\n");
+    assert!(h.contains("TypeScript"));
+    let mut video = Vec::new();
+    for _ in 0..4 {
+        let mut packet = vec![0u8; 188];
+        packet[0] = 0x47;
+        video.extend(packet);
+    }
+    let h = render_bytes("clip.ts", &video);
+    assert!(h.contains("MPEG-2 transport stream video"));
+    let mut m2ts = Vec::new();
+    for _ in 0..4 {
+        let mut packet = vec![0u8; 192];
+        packet[4] = 0x47;
+        m2ts.extend(packet);
+    }
+    let h = render_bytes("clip.m2ts", &m2ts);
+    assert!(h.contains("MPEG-2 transport stream video"));
+    // A TypeScript file that happens to start with 'G' is still code.
+    let h = render_bytes("g.ts", b"G\n".repeat(400).as_slice());
+    assert!(!h.contains("transport stream"));
+}
+
+#[test]
+fn jsonc_deep_with_comment() {
+    let mut s = b"// c\n".to_vec();
+    s.extend(nested("[", "]", 100_000));
+    render_bytes("deep.jsonc", &s);
+}
+
+#[test]
+fn jsonc_unterminated() {
+    render_bytes("open.jsonc", b"{\"a\": 1 /* never closed");
+    render_bytes("str.jsonc", b"// x\n{\"a\": \"never closed");
+}
+
+#[test]
+fn many_comments() {
+    let mut s = String::new();
+    for i in 0..50_000 {
+        s.push_str(&format!("# c{i}\nk{i}: {i} # t\n"));
+    }
+    render_bytes("comments.yaml", s.as_bytes());
+}
+
+#[test]
+fn rows_binary_and_long_lines() {
+    let junk: Vec<u8> = (0..200_000u32).map(|i| (i * 7919 % 251) as u8).collect();
+    render_bytes("junk.tsv", &junk);
+    render_bytes("junk.jsonl", &junk);
+    render_bytes(
+        "long.jsonl",
+        format!("{{\"a\": \"{}\"}}\n", "x".repeat(10_000_000)).as_bytes(),
+    );
+    render_bytes(
+        "long.tsv",
+        format!("a\tb\n{}\t1\n", "y".repeat(10_000_000)).as_bytes(),
+    );
+    render_bytes("wide.tsv", vec!["c"; 50_000].join("\t").as_bytes());
+}
+
+#[test]
+fn sqlite_corrupt() {
+    let mut db = b"SQLite format 3\0".to_vec();
+    db.extend((0..8192u32).map(|i| (i * 31 % 256) as u8));
+    render_bytes("corrupt.sqlite", &db);
+    render_bytes("short.db", b"SQLite format 3\0");
+}

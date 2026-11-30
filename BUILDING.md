@@ -9,10 +9,10 @@ Step-by-step build and verification instructions, written so a person *or* an AI
 | Product | Built by | Output |
 |---|---|---|
 | `libpreview_core.a`: Rust core, universal (arm64 + x86_64) | `scripts/build_rust.sh` (cargo + lipo) | `rust/target/universal/libpreview_core.a` |
-| `FinderPreviewExtension.appex`: Quick Look extension (Swift + the Rust lib) | Xcode target `FinderPreviewExtension` | embedded in the app |
-| `Finder Preview.app`: host app that carries the extension | Xcode target `FinderPreview` | `build/Release/Finder Preview.app` |
+| `PeekAtYouExtension.appex`: Quick Look extension (Swift + the Rust lib) | Xcode target `PeekAtYouExtension` | embedded in the app |
+| `PeekAtYou.app`: host app that carries the extension | Xcode target `PeekAtYou` | `build/Release/PeekAtYou.app` |
 
-The Xcode project `FinderPreview.xcodeproj` is **generated** from `project.yml` by XcodeGen and committed. Never hand-edit `project.pbxproj`. Edit `project.yml` and regenerate.
+The Xcode project `PeekAtYou.xcodeproj` is **generated** from `project.yml` by XcodeGen and committed. Never hand-edit `project.pbxproj`. Edit `project.yml` and regenerate.
 
 The extension target has a pre-build script phase, "Build Rust core", that runs `scripts/build_rust.sh`. Building in Xcode therefore rebuilds Rust too. That script runs cargo with `env -i` on purpose: Xcode's environment variables break the zstd C build. Don't remove that.
 
@@ -47,7 +47,7 @@ lipo -archs rust/target/universal/libpreview_core.a   # Expect: "x86_64 arm64"
 
 ```bash
 xcodegen generate
-git status --short FinderPreview.xcodeproj
+git status --short PeekAtYou.xcodeproj
 ```
 
 If `git status` lists changes, commit them. CI fails when the committed project doesn't match `project.yml`.
@@ -60,16 +60,16 @@ REGEN=1 ./build.sh         # Same, but runs step 3 first
 TEAM_ID=ABCDE12345 ./build.sh   # Sign with an Apple Development team instead of ad-hoc
 ```
 
-Expect, in order: `==> Building Rust core`, `** BUILD SUCCEEDED **`, `==> Installing to ~/Applications/Finder Preview.app`, and finally a `pluginkit` line starting with `+` (enabled), such as:
+Expect, in order: `==> Building Rust core`, `** BUILD SUCCEEDED **`, `==> Installing to ~/Applications/PeekAtYou.app`, and finally a `pluginkit` line starting with `+` (enabled), such as:
 
 ```
-+    local.finderpreview.app.preview(0.1.0)  ...  ~/Applications/Finder Preview.app/Contents/PlugIns/FinderPreviewExtension.appex
++    local.peekatyou.app.preview(0.1.0)  ...  ~/Applications/PeekAtYou.app/Contents/PlugIns/PeekAtYouExtension.appex
 ```
 
 `build.sh` filters the xcodebuild output down to errors. For the full log, run the build by hand:
 
 ```bash
-xcodebuild -project FinderPreview.xcodeproj -target FinderPreview -configuration Release \
+xcodebuild -project PeekAtYou.xcodeproj -target PeekAtYou -configuration Release \
   SYMROOT="$PWD/build" ONLY_ACTIVE_ARCH=NO \
   CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build 2>&1 | tee /tmp/fp_build.log
 grep -nE "error:|BUILD (SUCCEEDED|FAILED)" /tmp/fp_build.log
@@ -77,10 +77,10 @@ grep -nE "error:|BUILD (SUCCEEDED|FAILED)" /tmp/fp_build.log
 
 ## 4b. Build from the Xcode app
 
-1. `open FinderPreview.xcodeproj`
-2. Choose the **FinderPreview** scheme and "My Mac", then Product › Build (⌘B). The first build compiles the Rust core for both architectures and takes a few minutes. The progress appears under the "Build Rust core" phase in the Report navigator (⌘9).
-3. Install by copying the product: Product › Show Build Folder in Finder, then copy `Finder Preview.app` to `~/Applications`. Open it once. Or just use `./build.sh`, which does the registration for you.
-4. To debug the extension, choose the **FinderPreviewExtension** scheme, then Product › Run. When Xcode asks for an app to run, choose **Finder** (or `/usr/bin/qlmanage` with the arguments `-p /path/to/sample`), then press Space on a file. Breakpoints in `PreviewViewController.swift` then work.
+1. `open PeekAtYou.xcodeproj`
+2. Choose the **PeekAtYou** scheme and "My Mac", then Product › Build (⌘B). The first build compiles the Rust core for both architectures and takes a few minutes. The progress appears under the "Build Rust core" phase in the Report navigator (⌘9).
+3. Install by copying the product: Product › Show Build Folder in Finder, then copy `PeekAtYou.app` to `~/Applications`. Open it once. Or just use `./build.sh`, which does the registration for you.
+4. To debug the extension, choose the **PeekAtYouExtension** scheme, then Product › Run. When Xcode asks for an app to run, choose **Finder** (or `/usr/bin/qlmanage` with the arguments `-p /path/to/sample`), then press Space on a file. Breakpoints in `PreviewViewController.swift` then work.
 
 Signing: the project ad-hoc signs by default (`CODE_SIGN_IDENTITY = "-"`). If macOS refuses to load an ad-hoc signed extension, pick your team under Signing & Capabilities for both targets, or use `TEAM_ID=… ./build.sh`.
 
@@ -89,14 +89,14 @@ Signing: the project ad-hoc signs by default (`CODE_SIGN_IDENTITY = "-"`). If ma
 Run all of these. Each line says what to expect.
 
 ```bash
-APP="$HOME/Applications/Finder Preview.app"
-APPEX="$APP/Contents/PlugIns/FinderPreviewExtension.appex"
+APP="$HOME/Applications/PeekAtYou.app"
+APPEX="$APP/Contents/PlugIns/PeekAtYouExtension.appex"
 
-lipo -archs "$APPEX/Contents/MacOS/FinderPreviewExtension"      # x86_64 arm64
+lipo -archs "$APPEX/Contents/MacOS/PeekAtYouExtension"      # x86_64 arm64
 codesign --verify --deep --strict "$APP" && echo signed-ok      # signed-ok
 ls "$APPEX/Contents/Resources/mermaid.min.js"                    # exists
 ls "$APP/Contents/Resources/"THIRD_PARTY_*.txt                   # THIRD_PARTY_JS.txt THIRD_PARTY_RUST.txt
-pluginkit -m -v -i local.finderpreview.app.preview               # line starts with "+"
+pluginkit -m -v -i local.peekatyou.app.preview               # line starts with "+"
 ```
 
 Then preview every sample. Each `qlmanage -p` opens a window; check it, then close it (or press Escape) before running the next one:
@@ -129,23 +129,23 @@ Also check:
 | `ld: library 'preview_core' not found` | `rust/target/universal/libpreview_core.a` wasn't built. Run `scripts/build_rust.sh` and read its error. |
 | `Undefined symbols … fp_render_html` for one architecture | The universal lib is missing an architecture. Run `lipo -archs rust/target/universal/libpreview_core.a`; it must say `x86_64 arm64`. |
 | Undefined symbols such as `_iconv*`, `_SecRandomCopyBytes` or `_CFRelease` | Add the matching library to `OTHER_LDFLAGS` in `project.yml` (`-liconv`, `-framework Security`, `-framework CoreFoundation`), then regenerate (step 3). |
-| Build succeeds but `pluginkit` shows no line, or a `-` | Run `pluginkit -e use -i local.finderpreview.app.preview`, open the app once, then run `qlmanage -r; qlmanage -r cache`. Also check System Settings › General › Login Items & Extensions › Quick Look. |
+| Build succeeds but `pluginkit` shows no line, or a `-` | Run `pluginkit -e use -i local.peekatyou.app.preview`, open the app once, then run `qlmanage -r; qlmanage -r cache`. Also check System Settings › General › Login Items & Extensions › Quick Look. |
 | Extension listed but previews still show the plain system preview | Check the file type with `mdls -name kMDItemContentType <file>`. If it isn't in `QLSupportedContentTypes`, add it, rebuild, then run `qlmanage -r cache`. Another app may also be claiming the type: `qlmanage -m plugins \| grep -i <type>`. |
 | Preview window is blank | Read the extension's logs (below). Check that the WKWebView loads, and that the app sandbox allows it (`com.apple.security.network.client` is currently needed for WebKit in the extension). |
-| Changes don't appear after a rebuild | `qlmanage -r; qlmanage -r cache; killall Finder`. An old copy may still be registered: `pluginkit -m -v -i local.finderpreview.app.preview` shows the path in use. Delete stale copies from `build/`, DerivedData or elsewhere and rerun `./build.sh`. |
+| Changes don't appear after a rebuild | `qlmanage -r; qlmanage -r cache; killall Finder`. An old copy may still be registered: `pluginkit -m -v -i local.peekatyou.app.preview` shows the path in use. Delete stale copies from `build/`, DerivedData or elsewhere and rerun `./build.sh`. |
 | Ad-hoc signed extension refuses to load (log shows code signing errors) | Use `TEAM_ID=<your team> ./build.sh`. A free Apple ID team works. |
 
 Extension logs: run this in a separate terminal, then trigger a preview:
 
 ```bash
-log stream --level debug --predicate 'process == "FinderPreviewExtension" OR subsystem == "com.apple.quicklook" OR (process == "qlmanage")'
+log stream --level debug --predicate 'process == "PeekAtYouExtension" OR subsystem == "com.apple.quicklook" OR (process == "qlmanage")'
 ```
 
 ## Open tasks for the next Mac session
 
 These were left for the Mac because they can't be done on Linux. Work through them in order, and tick them off here (change `[ ]` to `[x]`) in the commit that does them.
 
-1. [ ] **Regenerate the Xcode project.** `project.yml` now bundles `licenses/THIRD_PARTY_RUST.txt` and `licenses/THIRD_PARTY_JS.txt` into the app, but the committed `FinderPreview.xcodeproj` predates that change. Run `REGEN=1 ./build.sh`, confirm that `git status` shows `project.pbxproj` changed, and commit it. CI's macOS job fails until this is done.
+1. [ ] **Regenerate the Xcode project.** `project.yml` now bundles `licenses/THIRD_PARTY_RUST.txt` and `licenses/THIRD_PARTY_JS.txt` into the app, but the committed `PeekAtYou.xcodeproj` predates that change. Run `REGEN=1 ./build.sh`, confirm that `git status` shows `project.pbxproj` changed, and commit it. CI's macOS job fails until this is done.
 2. [ ] **Full verification.** Run every check in [step 5](#5-verify), in both light and dark mode, through `qlmanage` and through Finder. Fix whatever fails.
 3. [ ] **Hostile files in the real extension.** The Rust tests cover these on Linux. Confirm that the installed extension neither crashes nor hangs:
    ```bash
@@ -157,14 +157,14 @@ These were left for the Mac because they can't be done on Linux. Work through th
    python3 -c "print('<div>'*100000)" > divs.md
    for f in *; do echo "== $f"; time qlmanage -p "$f" >/dev/null 2>&1; done; cd -
    ```
-   Expect: each one shows a preview (often an error message or the Text view) within a second or two, and no `FinderPreviewExtension` crash reports appear in `~/Library/Logs/DiagnosticReports/`.
+   Expect: each one shows a preview (often an error message or the Text view) within a second or two, and no `PeekAtYouExtension` crash reports appear in `~/Library/Logs/DiagnosticReports/`.
 4. [ ] **Is `com.apple.security.network.client` needed?** Remove that key from `PreviewExtension/PreviewExtension.entitlements`, run `./build.sh`, and preview `samples/readme_with_diagrams.md` and `samples/nested.json`. If both still render, including diagrams and Copy, leave the key out and commit. If the preview is blank, restore it and replace the comment above it with the exact log error that shows why it is needed.
-5. [ ] **Check that CI will pass.** Locally, run the same checks as `.github/workflows/ci.yml`: `cd rust && cargo fmt --check && cargo clippy --all-targets --release -- -D warnings && cargo test --release`, then `xcodegen generate && git diff --exit-code FinderPreview.xcodeproj`.
+5. [ ] **Check that CI will pass.** Locally, run the same checks as `.github/workflows/ci.yml`: `cd rust && cargo fmt --check && cargo clippy --all-targets --release -- -D warnings && cargo test --release`, then `xcodegen generate && git diff --exit-code PeekAtYou.xcodeproj`.
 6. [ ] **Record the result.** Add the macOS version and Mac model you tested on to the "Tested on" line at the bottom of this file.
 
 Not for the agent to decide; ask the user. These are pending release decisions:
-- App name: "Finder Preview" uses Apple's trademark.
-- Bundle ID prefix: currently the placeholder `local.finderpreview`. This includes the exported type `local.finderpreview.mermaid`.
+- App name: "PeekAtYou" uses Apple's trademark.
+- Bundle ID prefix: currently the placeholder `local.peekatyou`. This includes the exported type `local.peekatyou.mermaid`.
 - License.
 - Whether to ship a signed and notarised download, or source only.
 - The git commit email used for public history.

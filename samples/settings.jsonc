@@ -1,0 +1,13 @@
+// Editor settings (JSON with comments, as VS Code and tsconfig use).
+{
+  /* Appearance */
+  "editor.fontSize": 14, // points
+  "editor.rulers": [
+    80,  // soft limit
+    120, // hard limit
+  ],
+  "files.exclude": {
+    "**/.git": true,
+    "**/target": true // Rust build output
+  },
+}

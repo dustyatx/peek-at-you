@@ -1,0 +1,31 @@
+Third-party notices for PeekAtYou
+=================================
+
+NOTICE files of Apache-2.0 components (reproduced as Apache License 2.0, section 4(d), requires).
+
+--------------------------------------------------------------------------------
+From: arrow-array 60.1.0, arrow-buffer 60.1.0, arrow-cast 60.1.0, arrow-cmp 60.1.0, arrow-data 60.1.0, arrow-ipc 60.1.0, arrow-ord 60.1.0, arrow-schema 60.1.0, arrow-select 60.1.0, parquet 60.1.0
+
+Apache Arrow
+Copyright 2016-2026 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+This product includes software from the chronoutil crate (MIT)
+ * Copyright (c) 2020-2022 Oliver Margetts
+ * https://github.com/olliemath/chronoutil
+
+This product includes software from the compact-thrift project (Apache 2.0)
+ * Copyright Jörn Horstmann
+ * https://github.com/jhorstmann/compact-thrift
+
+--------------------------------------------------------------------------------
+Source code of weak-copyleft components
+
+These components are used unmodified, under their own licenses (full texts in
+THIRD_PARTY_RUST.txt and THIRD_PARTY_JS.txt). Their source code is available at:
+
+  MPL-2.0: cssparser 0.38.0 (https://github.com/servo/rust-cssparser)
+  MPL-2.0: dtoa-short 0.3.5 (https://github.com/upsuper/dtoa-short)
+  EPL-2.0: elkjs, bundled inside mermaid.min.js (https://github.com/kieler/elkjs)

@@ -50,17 +50,17 @@ jobs:
         run: |
           brew install xcodegen
           xcodegen generate --quiet
-          git diff --exit-code FinderPreview.xcodeproj
+          git diff --exit-code PeekAtYou.xcodeproj
       - name: Build Rust core
         run: scripts/build_rust.sh
       - name: Build app (ad-hoc signed)
         run: |
-          xcodebuild -project FinderPreview.xcodeproj -target FinderPreview -configuration Release \
+          xcodebuild -project PeekAtYou.xcodeproj -target PeekAtYou -configuration Release \
             SYMROOT="$PWD/build" ONLY_ACTIVE_ARCH=NO \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build
       - name: Check bundle
         run: |
-          APPEX="build/Release/Finder Preview.app/Contents/PlugIns/FinderPreviewExtension.appex"
-          lipo -archs "$APPEX/Contents/MacOS/FinderPreviewExtension"
+          APPEX="build/Release/PeekAtYou.app/Contents/PlugIns/PeekAtYouExtension.appex"
+          lipo -archs "$APPEX/Contents/MacOS/PeekAtYouExtension"
           test -f "$APPEX/Contents/Resources/mermaid.min.js"
-          codesign --verify --deep --strict "build/Release/Finder Preview.app"
+          codesign --verify --deep --strict "build/Release/PeekAtYou.app"

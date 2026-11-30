@@ -1,0 +1,552 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0DCFE579DC7CEC9398A49E6E /* Quartz.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6E79F0D9359AD376140D871E /* Quartz.framework */; };
+		178519146BFD32CA95487FC3 /* THIRD_PARTY_NOTICES.txt in Resources */ = {isa = PBXBuildFile; fileRef = 8CA251520492B3CB1CBBC746 /* THIRD_PARTY_NOTICES.txt */; };
+		69260F749944B2152CB775EE /* PeekAtYouApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3267FA70C29D99DB82413759 /* PeekAtYouApp.swift */; };
+		703E2B12982F76C141F4A1B1 /* THIRD_PARTY_SYNTAXES.md in Resources */ = {isa = PBXBuildFile; fileRef = D599DB6DB1EF566F935CDC7E /* THIRD_PARTY_SYNTAXES.md */; };
+		7C15301C6737EA846F587750 /* PreviewViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A3DECF1EF52539F7DAE2387 /* PreviewViewController.swift */; };
+		8CE9B078A3F2D744E67531CE /* THIRD_PARTY_RUST.txt in Resources */ = {isa = PBXBuildFile; fileRef = 4F9F3C10783F4D1D302F5A7B /* THIRD_PARTY_RUST.txt */; };
+		B77813A22475D1B5B916C751 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1AB658D14FC8A234D7E65BB2 /* WebKit.framework */; };
+		D246FC83BF8B23410A2F06FE /* PeekAtYouExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1F2F62F163475E577B19E134 /* PeekAtYouExtension.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E499153E432C57F08ED7A4BA /* mermaid.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 40BDCC0D7EBF475B47E9FBE7 /* mermaid.min.js */; };
+		E7C5E01B1DD6D23B9570525E /* LICENSE.md in Resources */ = {isa = PBXBuildFile; fileRef = 728BDDFC7A3A926A901550A8 /* LICENSE.md */; };
+		FE99984B7E384E4A18C2E3BC /* THIRD_PARTY_JS.txt in Resources */ = {isa = PBXBuildFile; fileRef = DD00A3A51177824280E4CBB5 /* THIRD_PARTY_JS.txt */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D7B5162A3D6152B95CFC4A83 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F501C4B6677C264FE014E5B7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E6BBC3996E9133B85D1BE0A9;
+			remoteInfo = PeekAtYouExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		D254BDE07D82CB4A28445787 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				D246FC83BF8B23410A2F06FE /* PeekAtYouExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		1AB658D14FC8A234D7E65BB2 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
+		1F2F62F163475E577B19E134 /* PeekAtYouExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PeekAtYouExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		3267FA70C29D99DB82413759 /* PeekAtYouApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeekAtYouApp.swift; sourceTree = "<group>"; };
+		3A3DECF1EF52539F7DAE2387 /* PreviewViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewViewController.swift; sourceTree = "<group>"; };
+		40BDCC0D7EBF475B47E9FBE7 /* mermaid.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = mermaid.min.js; sourceTree = "<group>"; };
+		4F9F3C10783F4D1D302F5A7B /* THIRD_PARTY_RUST.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = THIRD_PARTY_RUST.txt; sourceTree = "<group>"; };
+		6E79F0D9359AD376140D871E /* Quartz.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Quartz.framework; path = System/Library/Frameworks/Quartz.framework; sourceTree = SDKROOT; };
+		728BDDFC7A3A926A901550A8 /* LICENSE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = LICENSE.md; sourceTree = "<group>"; };
+		8CA251520492B3CB1CBBC746 /* THIRD_PARTY_NOTICES.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = THIRD_PARTY_NOTICES.txt; sourceTree = "<group>"; };
+		A1C0C85EF0122FAD5FF77214 /* PeekAtYou.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PeekAtYou.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BEE39F7903240FF2A36A6D9F /* PreviewCore.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PreviewCore.h; sourceTree = "<group>"; };
+		D599DB6DB1EF566F935CDC7E /* THIRD_PARTY_SYNTAXES.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = THIRD_PARTY_SYNTAXES.md; sourceTree = "<group>"; };
+		DD00A3A51177824280E4CBB5 /* THIRD_PARTY_JS.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = THIRD_PARTY_JS.txt; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		CAC85413130F38085E14DC65 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0DCFE579DC7CEC9398A49E6E /* Quartz.framework in Frameworks */,
+				B77813A22475D1B5B916C751 /* WebKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		26FCA477CE06978BDEFE74A1 /* vendor */ = {
+			isa = PBXGroup;
+			children = (
+				40BDCC0D7EBF475B47E9FBE7 /* mermaid.min.js */,
+			);
+			path = vendor;
+			sourceTree = "<group>";
+		};
+		43C26BCD1387A6839F57C38B /* licenses */ = {
+			isa = PBXGroup;
+			children = (
+				DD00A3A51177824280E4CBB5 /* THIRD_PARTY_JS.txt */,
+				8CA251520492B3CB1CBBC746 /* THIRD_PARTY_NOTICES.txt */,
+				4F9F3C10783F4D1D302F5A7B /* THIRD_PARTY_RUST.txt */,
+				D599DB6DB1EF566F935CDC7E /* THIRD_PARTY_SYNTAXES.md */,
+			);
+			path = licenses;
+			sourceTree = "<group>";
+		};
+		7A22A828ED65D876CE1052B8 = {
+			isa = PBXGroup;
+			children = (
+				728BDDFC7A3A926A901550A8 /* LICENSE.md */,
+				FD5171B3BA349FF27823A632 /* App */,
+				43C26BCD1387A6839F57C38B /* licenses */,
+				D6A95C687140D475F82ED434 /* PreviewExtension */,
+				26FCA477CE06978BDEFE74A1 /* vendor */,
+				E78F66605C2CA072617A98E7 /* Frameworks */,
+				D7B9EC890B2404DA4BD8DC64 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D6A95C687140D475F82ED434 /* PreviewExtension */ = {
+			isa = PBXGroup;
+			children = (
+				BEE39F7903240FF2A36A6D9F /* PreviewCore.h */,
+				3A3DECF1EF52539F7DAE2387 /* PreviewViewController.swift */,
+			);
+			path = PreviewExtension;
+			sourceTree = "<group>";
+		};
+		D7B9EC890B2404DA4BD8DC64 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A1C0C85EF0122FAD5FF77214 /* PeekAtYou.app */,
+				1F2F62F163475E577B19E134 /* PeekAtYouExtension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		E78F66605C2CA072617A98E7 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				6E79F0D9359AD376140D871E /* Quartz.framework */,
+				1AB658D14FC8A234D7E65BB2 /* WebKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		FD5171B3BA349FF27823A632 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				3267FA70C29D99DB82413759 /* PeekAtYouApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		02128B1F971304B0589E9143 /* PeekAtYou */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B51D81B66190FE0CEF80D810 /* Build configuration list for PBXNativeTarget "PeekAtYou" */;
+			buildPhases = (
+				7EF39FD563F745E3AAC27F6C /* Sources */,
+				CB0681789A94B6DB1545603A /* Resources */,
+				D254BDE07D82CB4A28445787 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				886EB331351B2B2E204446E5 /* PBXTargetDependency */,
+			);
+			name = PeekAtYou;
+			packageProductDependencies = (
+			);
+			productName = PeekAtYou;
+			productReference = A1C0C85EF0122FAD5FF77214 /* PeekAtYou.app */;
+			productType = "com.apple.product-type.application";
+		};
+		E6BBC3996E9133B85D1BE0A9 /* PeekAtYouExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4C8974ED03A0943B180F8416 /* Build configuration list for PBXNativeTarget "PeekAtYouExtension" */;
+			buildPhases = (
+				31C5FE43D7488D1EE1E576B5 /* Build Rust core */,
+				C1C5F7D308475996B99DE7EA /* Sources */,
+				E96E113D4D39AF18E29CCC45 /* Resources */,
+				CAC85413130F38085E14DC65 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PeekAtYouExtension;
+			packageProductDependencies = (
+			);
+			productName = PeekAtYouExtension;
+			productReference = 1F2F62F163475E577B19E134 /* PeekAtYouExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F501C4B6677C264FE014E5B7 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					02128B1F971304B0589E9143 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+					E6BBC3996E9133B85D1BE0A9 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = B01D97C113B4C2E1425AC08F /* Build configuration list for PBXProject "PeekAtYou" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 7A22A828ED65D876CE1052B8;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = D7B9EC890B2404DA4BD8DC64 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				02128B1F971304B0589E9143 /* PeekAtYou */,
+				E6BBC3996E9133B85D1BE0A9 /* PeekAtYouExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		CB0681789A94B6DB1545603A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E7C5E01B1DD6D23B9570525E /* LICENSE.md in Resources */,
+				FE99984B7E384E4A18C2E3BC /* THIRD_PARTY_JS.txt in Resources */,
+				178519146BFD32CA95487FC3 /* THIRD_PARTY_NOTICES.txt in Resources */,
+				8CE9B078A3F2D744E67531CE /* THIRD_PARTY_RUST.txt in Resources */,
+				703E2B12982F76C141F4A1B1 /* THIRD_PARTY_SYNTAXES.md in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E96E113D4D39AF18E29CCC45 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E499153E432C57F08ED7A4BA /* mermaid.min.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		31C5FE43D7488D1EE1E576B5 /* Build Rust core */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build Rust core";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$PROJECT_DIR/scripts/build_rust.sh\"";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7EF39FD563F745E3AAC27F6C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				69260F749944B2152CB775EE /* PeekAtYouApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C1C5F7D308475996B99DE7EA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7C15301C6737EA846F587750 /* PreviewViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		886EB331351B2B2E204446E5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E6BBC3996E9133B85D1BE0A9 /* PeekAtYouExtension */;
+			targetProxy = D7B5162A3D6152B95CFC4A83 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		06EE28BACB44456605F4C083 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		573F2C8C9CE0159EDD34428A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/PeekAtYou.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.peekatyou.app;
+				PRODUCT_NAME = PeekAtYou;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		639F8AF0A621E35C8E56924C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AC4326978C7A726790018FFA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = PreviewExtension/PreviewExtension.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = PreviewExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(PROJECT_DIR)/rust/target/universal",
+				);
+				OTHER_LDFLAGS = (
+					"-lpreview_core",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.peekatyou.app.preview;
+				PRODUCT_NAME = PeekAtYouExtension;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = PreviewExtension/PreviewCore.h;
+			};
+			name = Debug;
+		};
+		F405D9CCD2D38CB47D317A51 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/PeekAtYou.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.peekatyou.app;
+				PRODUCT_NAME = PeekAtYou;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		F58DF2D83B366D951F29EE65 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = PreviewExtension/PreviewExtension.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = PreviewExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(PROJECT_DIR)/rust/target/universal",
+				);
+				OTHER_LDFLAGS = (
+					"-lpreview_core",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.peekatyou.app.preview;
+				PRODUCT_NAME = PeekAtYouExtension;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = PreviewExtension/PreviewCore.h;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4C8974ED03A0943B180F8416 /* Build configuration list for PBXNativeTarget "PeekAtYouExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AC4326978C7A726790018FFA /* Debug */,
+				F58DF2D83B366D951F29EE65 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B01D97C113B4C2E1425AC08F /* Build configuration list for PBXProject "PeekAtYou" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				639F8AF0A621E35C8E56924C /* Debug */,
+				06EE28BACB44456605F4C083 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B51D81B66190FE0CEF80D810 /* Build configuration list for PBXNativeTarget "PeekAtYou" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				573F2C8C9CE0159EDD34428A /* Debug */,
+				F405D9CCD2D38CB47D317A51 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F501C4B6677C264FE014E5B7 /* Project object */;
+}

@@ -1,16 +1,16 @@
 #!/bin/bash
-# One-shot build + install of Finder Preview on macOS.
+# One-shot build + install of PeekAtYou on macOS.
 #
 #   ./build.sh                 # ad-hoc signed, installs to ~/Applications
 #   TEAM_ID=ABCDE12345 ./build.sh   # sign with your Apple Development team instead
 #
-#   REGEN=1 ./build.sh         # also regenerate FinderPreview.xcodeproj from project.yml
+#   REGEN=1 ./build.sh         # also regenerate PeekAtYou.xcodeproj from project.yml
 #
 # Needs: Xcode (full app, not just Command Line Tools) and Rust (rustup).
 set -euo pipefail
 cd "$(dirname "$0")"
 ROOT="$PWD"
-APP_NAME="Finder Preview"
+APP_NAME="PeekAtYou"
 DEST="$HOME/Applications/$APP_NAME.app"
 
 step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
@@ -28,10 +28,10 @@ xcodebuild -version | head -1
 command -v rustup >/dev/null 2>&1 || die "Rust (rustup) is required. Install it from https://rustup.rs, then rerun."
 cargo --version
 
-# XcodeGen is only needed to regenerate FinderPreview.xcodeproj after editing
+# XcodeGen is only needed to regenerate PeekAtYou.xcodeproj after editing
 # project.yml; the generated project is committed. Set REGEN=1 to regenerate.
 XCODEGEN="${XCODEGEN:-xcodegen}"
-if [ "${REGEN:-0}" = 1 ] || [ ! -d FinderPreview.xcodeproj ]; then
+if [ "${REGEN:-0}" = 1 ] || [ ! -d PeekAtYou.xcodeproj ]; then
   command -v "$XCODEGEN" >/dev/null 2>&1 || die "XcodeGen is needed to generate the project: brew install xcodegen (or download a release from https://github.com/yonaskolb/XcodeGen/releases and pass XCODEGEN=/path/to/xcodegen)."
 else
   XCODEGEN=""
@@ -50,11 +50,11 @@ SIGN_ARGS=(CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=)
 if [ -n "${TEAM_ID:-}" ]; then
   SIGN_ARGS=(CODE_SIGN_IDENTITY="Apple Development" CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM="$TEAM_ID" -allowProvisioningUpdates)
 fi
-xcodebuild -project FinderPreview.xcodeproj -target FinderPreview -configuration Release \
+xcodebuild -project PeekAtYou.xcodeproj -target PeekAtYou -configuration Release \
   SYMROOT="$ROOT/build" ONLY_ACTIVE_ARCH=NO "${SIGN_ARGS[@]}" build \
   | grep -E "error:|warning: .*(Swift|swift)|BUILD (SUCCEEDED|FAILED)" || true
 BUILT="$ROOT/build/Release/$APP_NAME.app"
-[ -d "$BUILT/Contents/PlugIns/FinderPreviewExtension.appex" ] || die "Build failed — run without the grep filter to see the full log: xcodebuild -project FinderPreview.xcodeproj -target FinderPreview -configuration Release SYMROOT=\"$ROOT/build\""
+[ -d "$BUILT/Contents/PlugIns/PeekAtYouExtension.appex" ] || die "Build failed — run without the grep filter to see the full log: xcodebuild -project PeekAtYou.xcodeproj -target PeekAtYou -configuration Release SYMROOT=\"$ROOT/build\""
 
 step "Installing to $DEST"
 pkill -x "$APP_NAME" 2>/dev/null || true
@@ -65,8 +65,8 @@ cp -R "$BUILT" "$DEST"
 step "Registering Quick Look extension"
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 "$LSREGISTER" -f -R -trusted "$DEST" || true
-pluginkit -a "$DEST/Contents/PlugIns/FinderPreviewExtension.appex" || true
-pluginkit -e use -i local.finderpreview.app.preview || true
+pluginkit -a "$DEST/Contents/PlugIns/PeekAtYouExtension.appex" || true
+pluginkit -e use -i local.peekatyou.app.preview || true
 open -g "$DEST"   # launching once makes macOS pick the extension up
 sleep 2
 qlmanage -r >/dev/null 2>&1 || true
@@ -74,7 +74,7 @@ qlmanage -r cache >/dev/null 2>&1 || true
 
 step "Done"
 echo "Extension status (a leading + means enabled):"
-pluginkit -m -v -i local.finderpreview.app.preview || true
+pluginkit -m -v -i local.peekatyou.app.preview || true
 echo
 echo "Try it:  qlmanage -p \"$ROOT/samples/readme_with_diagrams.md\""
-echo "or select any .parquet/.json/.yaml/.md/.mmd file in Finder and press Space."
+echo "or select any .parquet/.json/.yaml/.md/.mmd/.ipynb or source code file in Finder and press Space."

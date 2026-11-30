@@ -2,7 +2,7 @@
 rust/target/
 build/
 
-# Xcode per-user state (the generated FinderPreview.xcodeproj itself is committed,
+# Xcode per-user state (the generated PeekAtYou.xcodeproj itself is committed,
 # so the project builds without XcodeGen; regenerate it with `xcodegen generate`)
 xcuserdata/
 *.xcuserstate

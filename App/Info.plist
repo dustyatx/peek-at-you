@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Finder Preview</string>
+	<string>PeekAtYou</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -80,7 +80,7 @@
 	<array>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>local.finderpreview.mermaid</string>
+			<string>local.peekatyou.mermaid</string>
 			<key>UTTypeDescription</key>
 			<string>Mermaid diagram</string>
 			<key>UTTypeConformsTo</key>
@@ -89,6 +89,390 @@
 			<dict>
 				<key>public.filename-extension</key>
 				<array><string>mmd</string><string>mermaid</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.jsonc</string>
+			<key>UTTypeDescription</key>
+			<string>JSON with comments</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.plain-text</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>jsonc</string><string>json5</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.jsonl</string>
+			<key>UTTypeDescription</key>
+			<string>JSON Lines</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.plain-text</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>jsonl</string></array>
+				<key>public.mime-type</key>
+				<array><string>application/jsonl</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.sqlite</string>
+			<key>UTTypeDescription</key>
+			<string>SQLite database</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.database</string><string>public.data</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>sqlite</string><string>sqlite3</string><string>db</string><string>db3</string></array>
+				<key>public.mime-type</key>
+				<array><string>application/vnd.sqlite3</string><string>application/x-sqlite3</string></array>
+			</dict>
+		</dict>
+		<!-- Notebooks and source code that macOS has no type for (otherwise "dyn.*" types). -->
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.ipynb</string>
+			<key>UTTypeDescription</key>
+			<string>Jupyter notebook</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.json</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>ipynb</string></array>
+				<key>public.mime-type</key>
+				<array><string>application/x-ipynb+json</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.rust-source</string>
+			<key>UTTypeDescription</key>
+			<string>Rust source</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>rs</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.go-source</string>
+			<key>UTTypeDescription</key>
+			<string>Go source</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>go</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.kotlin-source</string>
+			<key>UTTypeDescription</key>
+			<string>Kotlin source</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>kt</string><string>kts</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.scala-source</string>
+			<key>UTTypeDescription</key>
+			<string>Scala source</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>scala</string><string>sc</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.csharp-source</string>
+			<key>UTTypeDescription</key>
+			<string>C# source</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>cs</string><string>csx</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.jsx-source</string>
+			<key>UTTypeDescription</key>
+			<string>JavaScript JSX source</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>jsx</string><string>cjs</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.sql-source</string>
+			<key>UTTypeDescription</key>
+			<string>SQL script</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>sql</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.julia-source</string>
+			<key>UTTypeDescription</key>
+			<string>Julia source</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>jl</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.lua-source</string>
+			<key>UTTypeDescription</key>
+			<string>Lua source</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>lua</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.dart-source</string>
+			<key>UTTypeDescription</key>
+			<string>Dart source</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>dart</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.haskell-source</string>
+			<key>UTTypeDescription</key>
+			<string>Haskell source</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>hs</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.elixir-source</string>
+			<key>UTTypeDescription</key>
+			<string>Elixir source</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>ex</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.clojure-source</string>
+			<key>UTTypeDescription</key>
+			<string>Clojure source</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>clj</string><string>cljs</string><string>cljc</string><string>edn</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.ocaml-source</string>
+			<key>UTTypeDescription</key>
+			<string>OCaml source</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>ml</string><string>mli</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.zig-source</string>
+			<key>UTTypeDescription</key>
+			<string>Zig source</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>zig</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.nim-source</string>
+			<key>UTTypeDescription</key>
+			<string>Nim source</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>nim</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.groovy-source</string>
+			<key>UTTypeDescription</key>
+			<string>Groovy source</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>groovy</string><string>gradle</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.terraform-source</string>
+			<key>UTTypeDescription</key>
+			<string>Terraform configuration</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>tf</string><string>tfvars</string><string>hcl</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.vue-source</string>
+			<key>UTTypeDescription</key>
+			<string>Vue component</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>vue</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.svelte-source</string>
+			<key>UTTypeDescription</key>
+			<string>Svelte component</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>svelte</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.scss-source</string>
+			<key>UTTypeDescription</key>
+			<string>Sass stylesheet</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>scss</string><string>sass</string><string>less</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.fish-script</string>
+			<key>UTTypeDescription</key>
+			<string>fish shell script</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>fish</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.toml</string>
+			<key>UTTypeDescription</key>
+			<string>TOML document</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>toml</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.ini</string>
+			<key>UTTypeDescription</key>
+			<string>INI configuration</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>ini</string><string>cfg</string></array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>local.peekatyou.dockerfile</string>
+			<key>UTTypeDescription</key>
+			<string>Dockerfile</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.source-code</string></array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>dockerfile</string></array>
 			</dict>
 		</dict>
 	</array>

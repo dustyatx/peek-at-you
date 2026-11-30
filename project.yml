@@ -1,8 +1,8 @@
-# XcodeGen spec — `xcodegen generate` creates FinderPreview.xcodeproj.
+# XcodeGen spec — `xcodegen generate` creates PeekAtYou.xcodeproj.
 # build.sh does this for you.
-name: FinderPreview
+name: PeekAtYou
 options:
-  bundleIdPrefix: local.finderpreview
+  bundleIdPrefix: local.peekatyou
   deploymentTarget:
     macOS: "12.0"
   createIntermediateGroups: true
@@ -23,7 +23,7 @@ settings:
     DEVELOPMENT_TEAM: ""
 
 targets:
-  FinderPreview:
+  PeekAtYou:
     type: application
     platform: macOS
     sources:
@@ -33,18 +33,24 @@ targets:
         buildPhase: resources
       - path: licenses/THIRD_PARTY_JS.txt
         buildPhase: resources
+      - path: licenses/THIRD_PARTY_NOTICES.txt
+        buildPhase: resources
+      - path: licenses/THIRD_PARTY_SYNTAXES.md
+        buildPhase: resources
+      - path: LICENSE.md
+        buildPhase: resources
     settings:
       base:
-        PRODUCT_NAME: "Finder Preview"
-        PRODUCT_BUNDLE_IDENTIFIER: local.finderpreview.app
+        PRODUCT_NAME: "PeekAtYou"
+        PRODUCT_BUNDLE_IDENTIFIER: local.peekatyou.app
         INFOPLIST_FILE: App/Info.plist
-        CODE_SIGN_ENTITLEMENTS: App/FinderPreview.entitlements
+        CODE_SIGN_ENTITLEMENTS: App/PeekAtYou.entitlements
     dependencies:
-      - target: FinderPreviewExtension
+      - target: PeekAtYouExtension
         embed: true
         codeSign: true
 
-  FinderPreviewExtension:
+  PeekAtYouExtension:
     type: app-extension
     platform: macOS
     sources:
@@ -58,8 +64,8 @@ targets:
         basedOnDependencyAnalysis: false
     settings:
       base:
-        PRODUCT_NAME: FinderPreviewExtension
-        PRODUCT_BUNDLE_IDENTIFIER: local.finderpreview.app.preview
+        PRODUCT_NAME: PeekAtYouExtension
+        PRODUCT_BUNDLE_IDENTIFIER: local.peekatyou.app.preview
         INFOPLIST_FILE: PreviewExtension/Info.plist
         CODE_SIGN_ENTITLEMENTS: PreviewExtension/PreviewExtension.entitlements
         SWIFT_OBJC_BRIDGING_HEADER: PreviewExtension/PreviewCore.h

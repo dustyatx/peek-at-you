@@ -1,0 +1,19 @@
+# Dependabot version updates. Security alerts and security updates are turned on
+# in the repository settings (Settings › Code security).
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /rust
+    schedule:
+      interval: weekly
+    groups:
+      rust-minor-and-patch:
+        update-types: [minor, patch]
+    # After merging, run scripts/gen_notices.sh: CI fails until licenses/ is updated.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
